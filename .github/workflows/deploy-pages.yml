@@ -34,7 +34,7 @@ jobs:
           chmod +x /tmp/godot/godot
 
           curl -fsSL -o /tmp/godot/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz"
-          unzip -q -j /tmp/godot/templates.tpz "templates/web_nothreads_release.zip" "templates/web_nothreads_debug.zip" "templates/version.txt" -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q -j /tmp/godot/templates.tpz "templates/web_*" "templates/version.txt" -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           ls -lh "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
 
       - name: Import Godot project assets
@@ -46,7 +46,7 @@ jobs:
       - name: Export HTML5 WebGL (Single-Threaded)
         run: |
           mkdir -p build/web
-          /tmp/godot/godot --headless --path . --export-release "Web" build/web/index.html
+          /tmp/godot/godot --headless --verbose --path . --export-release "Web" build/web/index.html
           ls -lh build/web
 
       - name: Setup Pages
