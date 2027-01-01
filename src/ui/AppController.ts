@@ -236,6 +236,12 @@ export class AppController {
       this.showTownMap();
     });
 
+    const wikiLink = document.createElement("a");
+    wikiLink.className = "sb-btn secondary";
+    wikiLink.href = "./wiki.html";
+    wikiLink.textContent = "📖 Asset Wiki";
+    wikiLink.style.textDecoration = "none";
+
     const resetBtn = document.createElement("button");
     resetBtn.className = "sb-btn secondary";
     resetBtn.textContent = "Reset Save";
@@ -245,7 +251,7 @@ export class AppController {
       this.showTownMap();
     });
 
-    footer.append(unlockBtn, resetBtn);
+    footer.append(unlockBtn, wikiLink, resetBtn);
     screen.appendChild(footer);
 
     this.shellEl.innerHTML = "";

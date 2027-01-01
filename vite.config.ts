@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 const pkg = JSON.parse(readFileSync("./package.json", "utf-8")) as { version: string };
@@ -28,6 +29,12 @@ export default defineConfig({
     outDir: "dist",
     assetsInlineLimit: 0,
     sourcemap: false,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        wiki: resolve(__dirname, "wiki.html"),
+      },
+    },
   },
   server: {
     port: 5173,
