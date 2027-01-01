@@ -5,16 +5,14 @@ export class MissionManager {
   totalItemsTarget = 0;
   totalItemsCollected = 0;
 
-  private queue: ActiveMission[] = [];
-  private nextQueueIdx = 0;
+  private pendingQueue: ActiveMission[] = [];
   private initialSlots = 2;
   private maxSlots = 3;
   private completedCount = 0;
 
   setup(missionQueue: MissionSpec[], initialSlots: number, maxSlots: number): void {
     this.activeMissions = [];
-    this.queue = [];
-    this.nextQueueIdx = 0;
+    this.pendingQueue = [];
     this.initialSlots = initialSlots;
     this.maxSlots = maxSlots;
     this.completedCount = 0;
@@ -23,7 +21,7 @@ export class MissionManager {
 
     missionQueue.forEach((m, i) => {
       this.totalItemsTarget += m.target;
-      this.queue.push({
+      this.pendingQueue.push({
         uid: i + 1,
         categoryId: m.categoryId,
         target: m.target,
@@ -55,16 +53,27 @@ export class MissionManager {
       this.activeMissions.splice(slotIndex, 1);
       this.completedCount++;
       this.refillSlots();
-      const allCompleted = this.activeMissions.length === 0 && this.nextQueueIdx >= this.queue.length;
+      const allCompleted = this.activeMissions.length === 0 && this.pendingQueue.length === 0;
       return { boxCompleted: true, allCompleted };
     }
     return { boxCompleted: false, allCompleted: false };
   }
 
+  /**
+   * Refills empty active mission slots while strictly preventing duplicate categories
+   * from appearing simultaneously.
+   */
   private refillSlots(): void {
     const cap = this.completedCount >= 1 ? this.maxSlots : this.initialSlots;
-    while (this.activeMissions.length < cap && this.nextQueueIdx < this.queue.length) {
-      this.activeMissions.push(this.queue[this.nextQueueIdx++]);
+    while (this.activeMissions.length < cap && this.pendingQueue.length > 0) {
+      const activeCats = new Set(this.activeMissions.map((m) => m.categoryId));
+      const nextIdx = this.pendingQueue.findIndex((m) => !activeCats.has(m.categoryId));
+      if (nextIdx === -1) {
+        // Wait until the currently active wave of that category finishes so we never show duplicates!
+        break;
+      }
+      const [picked] = this.pendingQueue.splice(nextIdx, 1);
+      this.activeMissions.push(picked);
     }
   }
 }

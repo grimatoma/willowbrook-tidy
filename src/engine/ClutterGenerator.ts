@@ -137,7 +137,8 @@ function generateCandidate(
   const remainder = Math.max(0, blueprint.targetItemCount - basePerCat * nCats);
 
   const shuffledCats = rng.shuffle([...chosenCats]);
-  const missionQueue: MissionSpec[] = [];
+  const wave1Missions: MissionSpec[] = [];
+  const wave2Missions: MissionSpec[] = [];
   const spawnPool: ItemDef[] = [];
 
   for (let i = 0; i < shuffledCats.length; i++) {
@@ -145,12 +146,12 @@ function generateCandidate(
     const totalForCat = basePerCat + (i < remainder ? 1 : 0);
 
     if (totalForCat >= 11) {
-      const wave1 = Math.floor(totalForCat / 2);
-      const wave2 = totalForCat - wave1;
-      missionQueue.push({ categoryId: cat.id, target: wave1 });
-      missionQueue.push({ categoryId: cat.id, target: wave2 });
+      const w1 = Math.floor(totalForCat / 2);
+      const w2 = totalForCat - w1;
+      wave1Missions.push({ categoryId: cat.id, target: w1 });
+      wave2Missions.push({ categoryId: cat.id, target: w2 });
     } else {
-      missionQueue.push({ categoryId: cat.id, target: totalForCat });
+      wave1Missions.push({ categoryId: cat.id, target: totalForCat });
     }
 
     const variants = rng.shuffle([...cat.items]);
@@ -159,7 +160,10 @@ function generateCandidate(
     }
   }
 
-  rng.shuffle(missionQueue);
+  // Keep wave 1 and wave 2 naturally separated across the mission queue
+  rng.shuffle(wave1Missions);
+  rng.shuffle(wave2Missions);
+  const missionQueue: MissionSpec[] = [...wave1Missions, ...wave2Missions];
 
   // 3. Organic clutter clusters scaled proportionally to the expanded diorama world size
   const worldScale = blueprint.dioramaWorldSize.x / 1400;

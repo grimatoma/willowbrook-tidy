@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BankManager } from "../src/core/BankManager";
+import { MissionManager } from "../src/core/MissionManager";
 import { buildSceneBlueprints, loadCategoryCatalog } from "../src/data/catalog";
 import type { ItemDef, RawCategoryManifest } from "../src/data/types";
 import { buildAlphaMaskFromBits } from "../src/engine/AlphaMask";
@@ -101,6 +102,34 @@ describe("Willowbrook Tidy 2.5D Engine", () => {
     for (let i = 0; i < 6; i++) bank.addItem(dummy);
     expect(bank.items.length).toBe(7);
     expect(bank.getParScore()).toBe(2); // +2 Double Bogey, never fails!
+  });
+
+  it("never displays duplicate category missions simultaneously", () => {
+    const mm = new MissionManager();
+    mm.setup(
+      [
+        { categoryId: "baked_goods", target: 2 },
+        { categoryId: "baked_goods", target: 2 },
+        { categoryId: "coffee_gear", target: 2 },
+        { categoryId: "fresh_fruit", target: 2 },
+        { categoryId: "coffee_gear", target: 2 },
+      ],
+      3,
+      3
+    );
+
+    const assertNoDuplicates = () => {
+      const cats = mm.activeMissions.map((m) => m.categoryId);
+      expect(new Set(cats).size).toBe(cats.length);
+    };
+
+    assertNoDuplicates();
+    let safety = 50;
+    while (mm.activeMissions.length > 0 && safety-- > 0) {
+      mm.recordDelivery(0);
+      assertNoDuplicates();
+    }
+    expect(mm.totalItemsCollected).toBe(10);
   });
 
   it("generates 45/45 Par-5 solvable layouts across Chapters 1-3 at 30% occlusion", async () => {

@@ -128,9 +128,9 @@ function findMatchingMission(activeMissions: SimMission[], catId: string): numbe
   return -1;
 }
 
-function categoryQueueDist(catId: string, queue: SimMission[], nextIdx: number): number {
-  for (let i = nextIdx; i < queue.length; i++) {
-    if (queue[i].categoryId === catId) return i - nextIdx;
+function categoryQueueDist(catId: string, pendingQueue: SimMission[]): number {
+  for (let i = 0; i < pendingQueue.length; i++) {
+    if (pendingQueue[i].categoryId === catId) return i;
   }
   return 99;
 }
@@ -170,8 +170,7 @@ function chooseBestBlocker(
   active: Uint8Array,
   ratios: Float32Array,
   activeMissions: SimMission[],
-  queue: SimMission[],
-  nextQIdx: number,
+  pendingQueue: SimMission[],
   occlusionThreshold: number
 ): number {
   const scores = new Map<number, number>();
@@ -194,7 +193,7 @@ function chooseBestBlocker(
         if (active[b] === 0 || visited.has(b)) continue;
         visited.add(b);
         if (ratios[b] <= occlusionThreshold) {
-          const qDist = categoryQueueDist(g.categories[b], queue, nextQIdx);
+          const qDist = categoryQueueDist(g.categories[b], pendingQueue);
           const gain = urgency / (depth + 1) + 5.0 / (qDist + 1);
           scores.set(b, (scores.get(b) ?? 0) + gain);
         } else {
@@ -270,19 +269,22 @@ export function simulateLevel(
     return report;
   }
 
-  const queue: SimMission[] = missionQueue.map((m) => ({
+  const pendingQueue: SimMission[] = missionQueue.map((m) => ({
     categoryId: m.categoryId,
     target: m.target,
     collected: 0,
   }));
 
   const activeMissions: SimMission[] = [];
-  let nextQIdx = 0;
   let completedMissions = 0;
 
   const fillActive = (cap: number) => {
-    while (activeMissions.length < cap && nextQIdx < queue.length) {
-      activeMissions.push(queue[nextQIdx++]);
+    while (activeMissions.length < cap && pendingQueue.length > 0) {
+      const activeCats = new Set(activeMissions.map((m) => m.categoryId));
+      const idx = pendingQueue.findIndex((m) => !activeCats.has(m.categoryId));
+      if (idx === -1) break;
+      const [picked] = pendingQueue.splice(idx, 1);
+      activeMissions.push(picked);
     }
   };
   fillActive(initialActiveSlots);
@@ -354,8 +356,7 @@ export function simulateLevel(
       active,
       ratios,
       activeMissions,
-      queue,
-      nextQIdx,
+      pendingQueue,
       occlusionThreshold
     );
     if (chosen === -1) {
@@ -385,7 +386,7 @@ export function simulateLevel(
     remaining === 0 &&
     bank.length === 0 &&
     activeMissions.length === 0 &&
-    nextQIdx >= queue.length;
+    pendingQueue.length === 0;
 
   if (!report.clearable) {
     report.reason = `incomplete_clear_rem=${remaining}_bank=${bank.length}`;
