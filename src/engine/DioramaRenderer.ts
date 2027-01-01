@@ -78,13 +78,14 @@ export class DioramaRenderer {
   private targetZoom = 1.0;
   private baseViewHeight = 1400;
 
-  // Pointer & touch interaction state
+  // Pointer & touch interaction state (zero-jump incremental tracking)
   private activePointers = new Map<number, { x: number; y: number }>();
+  private gestureHadMultiTouch = false;
   private primaryStart = { x: 0, y: 0 };
+  private lastSinglePos = { x: 0, y: 0 };
   private primaryMoved = false;
-  private pinchStartDist = 0;
-  private pinchStartZoom = 1;
-  private lastPointerPos = { x: 0, y: 0 };
+  private lastPinchDist = 0;
+  private lastPinchMid = { x: 0, y: 0 };
 
   private rafId = 0;
   private lastFrameMs = 0;
@@ -165,8 +166,10 @@ export class DioramaRenderer {
   }
 
   zoomBy(factor: number): void {
-    this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * factor, this.getMinZoom(), 2.6);
-    this.clampPan();
+    const next = this.clampCameraState(this.targetPanX, this.targetPanY, this.targetZoom * factor);
+    this.targetPanX = next.panX;
+    this.targetPanY = next.panY;
+    this.targetZoom = next.zoom;
   }
 
   resetCameraView(): void {
@@ -260,9 +263,11 @@ export class DioramaRenderer {
   enterVictoryShowcase(): void {
     if (!this.blueprint) return;
     this.victoryMode = true;
-    this.targetPanX = 0;
-    this.targetPanY = 0;
-    this.targetZoom = Math.max(this.getMinZoom(), 0.72);
+    const minZ = this.getMinZoom();
+    const clamped = this.clampCameraState(0, 0, minZ);
+    this.targetPanX = clamped.panX;
+    this.targetPanY = clamped.panY;
+    this.targetZoom = clamped.zoom;
     this.spawnVictorySparkles(this.blueprint);
   }
 
@@ -484,43 +489,86 @@ export class DioramaRenderer {
   }
 
   private getMinZoom(): number {
-    if (!this.blueprint) return 0.5;
+    if (!this.blueprint) return 1.0;
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    const aspect = w / h;
-    // Allow zooming out enough to inspect the full width (or height) of the wide panorama
-    const fullWidthViewH = this.blueprint.dioramaWorldSize.x / Math.max(0.3, aspect);
-    const fitAllZoom = this.baseViewHeight / Math.max(this.baseViewHeight, fullWidthViewH);
-    return Math.max(0.38, Math.min(0.85, fitAllZoom * 0.94));
+    const canvasAspect = w / h;
+    const mapAspect = this.blueprint.dioramaWorldSize.x / Math.max(1, this.blueprint.dioramaWorldSize.y);
+    // Strict no-void minimum zoom:
+    // - On portrait phones/iPads (canvasAspect < mapAspect): minZoom = 1.0 -> exact full-height
+    //   vertical fit (vertically locked with maxPanY = 0!) and wide horizontal scrolling.
+    // - On ultra-wide screens (canvasAspect > mapAspect): minZoom = canvasAspect / mapAspect ->
+    //   exact full-width fit with zero side void and smooth vertical scrolling inside the map.
+    return Math.max(1.0, canvasAspect / mapAspect);
+  }
+
+  private getMaxZoom(): number {
+    return Math.max(3.2, this.getMinZoom() * 2.6);
   }
 
   private configureCameraForScene(bp: SceneBlueprint, smooth = false): void {
-    // Frame the full height of the wide landscape playfield cleanly in the clear center
-    // between Top Mission HUD (~18%) and Bottom Bank HUD (~17%), maximizing playable area
-    // and naturally creating rich horizontal scrolling across the wide street!
-    this.baseViewHeight = bp.dioramaWorldSize.y / 0.68;
+    // baseViewHeight === map height so zoom = 1.0 fills 100% of the playfield viewport vertically
+    this.baseViewHeight = bp.dioramaWorldSize.y;
 
-    // Start centered horizontally (or slightly left-of-center) and centered vertically
-    this.targetPanX = 0;
-    this.targetPanY = bp.dioramaWorldSize.y * 0.02;
-    this.targetZoom = 1.05;
-    this.clampPan();
+    const startZoom = this.getMinZoom();
+    const clamped = this.clampCameraState(0, 0, startZoom);
+    this.targetPanX = clamped.panX;
+    this.targetPanY = clamped.panY;
+    this.targetZoom = clamped.zoom;
 
     if (!smooth) {
-      this.panX = this.targetPanX;
-      this.panY = this.targetPanY;
-      this.zoom = this.targetZoom;
+      this.panX = clamped.panX;
+      this.panY = clamped.panY;
+      this.zoom = clamped.zoom;
       this.updateCameraTransform();
     }
   }
 
-  private getViewDimensions(): { viewW: number; viewH: number } {
+  private getViewDimensionsFor(zoomVal: number): { viewW: number; viewH: number } {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     const aspect = w / h;
-    const viewH = this.baseViewHeight / Math.max(0.25, this.zoom);
+    const viewH = this.baseViewHeight / Math.max(0.1, zoomVal);
     const viewW = viewH * aspect;
     return { viewW, viewH };
+  }
+
+  private getViewDimensions(): { viewW: number; viewH: number } {
+    return this.getViewDimensionsFor(this.zoom);
+  }
+
+  private clampCameraState(
+    px: number,
+    py: number,
+    z: number
+  ): { panX: number; panY: number; zoom: number } {
+    if (!this.blueprint) return { panX: px, panY: py, zoom: z };
+    const cz = THREE.MathUtils.clamp(z, this.getMinZoom(), this.getMaxZoom());
+    const { viewW, viewH } = this.getViewDimensionsFor(cz);
+    const maxPanX = Math.max(0, (this.blueprint.dioramaWorldSize.x - viewW) * 0.5);
+    const maxPanY = Math.max(0, (this.blueprint.dioramaWorldSize.y - viewH) * 0.5);
+    return {
+      panX: THREE.MathUtils.clamp(px, -maxPanX, maxPanX),
+      panY: THREE.MathUtils.clamp(py, -maxPanY, maxPanY),
+      zoom: cz,
+    };
+  }
+
+  private clientToWorld(
+    clientX: number,
+    clientY: number,
+    px: number,
+    py: number,
+    z: number
+  ): { x: number; y: number } {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndcX = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ndcY = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+    const { viewW, viewH } = this.getViewDimensionsFor(z);
+    return {
+      x: px + ndcX * viewW * 0.5,
+      y: py + ndcY * viewH * 0.5,
+    };
   }
 
   private updateCameraTransform(): void {
@@ -541,23 +589,6 @@ export class DioramaRenderer {
       const normCenter = visibleRatio >= 0.99 ? 0.5 : (this.panX + maxOff) / (2 * maxOff);
       this.callbacks.onScrollChanged(THREE.MathUtils.clamp(normCenter, 0, 1), visibleRatio);
     }
-  }
-
-  private clampPan(): void {
-    if (!this.blueprint) return;
-    const { viewW, viewH } = this.getViewDimensions();
-    const worldW = this.blueprint.dioramaWorldSize.x;
-    const worldH = this.blueprint.dioramaWorldSize.y;
-
-    // Clamp horizontally tightly to the wide landscape edges (smooth horizontal scroll!)
-    const maxPanX = Math.max(0, (worldW - viewW) * 0.5 + 40);
-    this.targetPanX = THREE.MathUtils.clamp(this.targetPanX, -maxPanX, maxPanX);
-
-    // Allow enough vertical travel so top counters and bottom foreground edges can always
-    // be pulled cleanly out from behind the Top HUD & Bottom Bank!
-    const hudMarginWorld = viewH * 0.24;
-    const maxPanY = Math.max(hudMarginWorld, (worldH - viewH) * 0.5 + hudMarginWorld);
-    this.targetPanY = THREE.MathUtils.clamp(this.targetPanY, -maxPanY, maxPanY);
   }
 
   private updatePropVisualState(vp: VisualProp, instant: boolean): void {
@@ -642,18 +673,31 @@ export class DioramaRenderer {
 
     el.addEventListener("pointerdown", (e) => {
       if (!this.inputEnabled) return;
-      el.setPointerCapture(e.pointerId);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture is unsupported
+      }
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (this.activePointers.size === 1) {
+        this.gestureHadMultiTouch = false;
         this.primaryStart = { x: e.clientX, y: e.clientY };
-        this.lastPointerPos = { x: e.clientX, y: e.clientY };
+        this.lastSinglePos = { x: e.clientX, y: e.clientY };
         this.primaryMoved = false;
       } else if (this.activePointers.size === 2) {
+        this.gestureHadMultiTouch = true;
         this.primaryMoved = true;
+        // Lock targets to live frame so pinch begins with zero jump
+        this.targetPanX = this.panX;
+        this.targetPanY = this.panY;
+        this.targetZoom = this.zoom;
         const pts = Array.from(this.activePointers.values());
-        this.pinchStartDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
-        this.pinchStartZoom = this.targetZoom;
+        this.lastPinchDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        this.lastPinchMid = {
+          x: (pts[0].x + pts[1].x) * 0.5,
+          y: (pts[0].y + pts[1].y) * 0.5,
+        };
       }
     });
 
@@ -662,38 +706,105 @@ export class DioramaRenderer {
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (this.activePointers.size === 1) {
-        const dx = e.clientX - this.lastPointerPos.x;
-        const dy = e.clientY - this.lastPointerPos.y;
-        this.lastPointerPos = { x: e.clientX, y: e.clientY };
+        const dx = e.clientX - this.lastSinglePos.x;
+        const dy = e.clientY - this.lastSinglePos.y;
+        this.lastSinglePos = { x: e.clientX, y: e.clientY };
 
-        if (Math.hypot(e.clientX - this.primaryStart.x, e.clientY - this.primaryStart.y) > 12) {
+        if (
+          !this.primaryMoved &&
+          Math.hypot(e.clientX - this.primaryStart.x, e.clientY - this.primaryStart.y) > 10
+        ) {
           this.primaryMoved = true;
+          this.targetPanX = this.panX;
+          this.targetPanY = this.panY;
+          this.targetZoom = this.zoom;
         }
         if (this.primaryMoved) {
-          // Exact 1:1 finger-to-world orthographic drag!
-          const { viewH } = this.getViewDimensions();
+          // Exact 1:1 direct finger-to-world orthographic pan (zero lag, zero void!)
+          const { viewH } = this.getViewDimensionsFor(this.zoom);
           const worldPerPx = viewH / Math.max(100, this.container.clientHeight);
-          this.targetPanX -= dx * worldPerPx;
-          this.targetPanY += dy * worldPerPx;
-          this.clampPan();
+          const next = this.clampCameraState(
+            this.panX - dx * worldPerPx,
+            this.panY + dy * worldPerPx,
+            this.zoom
+          );
+          this.panX = this.targetPanX = next.panX;
+          this.panY = this.targetPanY = next.panY;
+          this.zoom = this.targetZoom = next.zoom;
         }
       } else if (this.activePointers.size === 2) {
+        this.gestureHadMultiTouch = true;
         this.primaryMoved = true;
         const pts = Array.from(this.activePointers.values());
-        const dist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
-        this.targetZoom = THREE.MathUtils.clamp(
-          this.pinchStartZoom * (dist / this.pinchStartDist),
-          this.getMinZoom(),
-          2.6
+        const newDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        const newMid = {
+          x: (pts[0].x + pts[1].x) * 0.5,
+          y: (pts[0].y + pts[1].y) * 0.5,
+        };
+
+        // Incremental focal-point zoom + two-finger pan: keeps the exact map point under
+        // the pinch midpoint glued between your two fingers with ZERO jumping!
+        const anchorWorld = this.clientToWorld(
+          this.lastPinchMid.x,
+          this.lastPinchMid.y,
+          this.panX,
+          this.panY,
+          this.zoom
         );
-        this.clampPan();
+        const rawRatio = newDist / Math.max(10, this.lastPinchDist);
+        const safeRatio = THREE.MathUtils.clamp(rawRatio, 0.72, 1.38);
+        const desiredZoom = THREE.MathUtils.clamp(
+          this.zoom * safeRatio,
+          this.getMinZoom(),
+          this.getMaxZoom()
+        );
+
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        const newNdcX = ((newMid.x - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+        const newNdcY = -((newMid.y - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+        const { viewW: nextW, viewH: nextH } = this.getViewDimensionsFor(desiredZoom);
+
+        const desiredPanX = anchorWorld.x - newNdcX * nextW * 0.5;
+        const desiredPanY = anchorWorld.y - newNdcY * nextH * 0.5;
+
+        const next = this.clampCameraState(desiredPanX, desiredPanY, desiredZoom);
+        this.panX = this.targetPanX = next.panX;
+        this.panY = this.targetPanY = next.panY;
+        this.zoom = this.targetZoom = next.zoom;
+
+        this.lastPinchDist = newDist;
+        this.lastPinchMid = newMid;
       }
     });
 
     const handleUp = (e: PointerEvent) => {
       if (!this.activePointers.has(e.pointerId)) return;
-      const wasTap = this.activePointers.size === 1 && !this.primaryMoved && e.button === 0;
+      const wasTap =
+        e.type === "pointerup" &&
+        this.activePointers.size === 1 &&
+        !this.primaryMoved &&
+        !this.gestureHadMultiTouch &&
+        e.button === 0;
       this.activePointers.delete(e.pointerId);
+
+      // Seamless handoff when lifting one finger out of a pinch -> ZERO jump!
+      if (this.activePointers.size === 1) {
+        const rem = Array.from(this.activePointers.values())[0];
+        this.lastSinglePos = { x: rem.x, y: rem.y };
+        this.primaryStart = { x: rem.x, y: rem.y };
+        this.primaryMoved = true;
+      } else if (this.activePointers.size === 2) {
+        const pts = Array.from(this.activePointers.values());
+        this.lastPinchDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        this.lastPinchMid = {
+          x: (pts[0].x + pts[1].x) * 0.5,
+          y: (pts[0].y + pts[1].y) * 0.5,
+        };
+      } else if (this.activePointers.size === 0) {
+        this.gestureHadMultiTouch = false;
+        this.primaryMoved = false;
+      }
+
       if (wasTap) {
         this.tryPickAtClientPoint(e.clientX, e.clientY);
       }
@@ -707,16 +818,43 @@ export class DioramaRenderer {
       (e) => {
         if (!this.inputEnabled) return;
         e.preventDefault();
-        // Trackpad horizontal scroll (deltaX) pans horizontally; vertical wheel zooms!
+        // Horizontal trackpad scroll pans horizontally; vertical wheel zooms around cursor!
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) {
-          const { viewH } = this.getViewDimensions();
+          const { viewH } = this.getViewDimensionsFor(this.targetZoom);
           const worldPerPx = viewH / Math.max(100, this.container.clientHeight);
-          this.targetPanX += e.deltaX * worldPerPx;
-          this.clampPan();
+          const next = this.clampCameraState(
+            this.targetPanX + e.deltaX * worldPerPx,
+            this.targetPanY,
+            this.targetZoom
+          );
+          this.targetPanX = next.panX;
+          this.targetPanY = next.panY;
         } else {
           const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
-          this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * factor, this.getMinZoom(), 2.6);
-          this.clampPan();
+          const anchor = this.clientToWorld(
+            e.clientX,
+            e.clientY,
+            this.targetPanX,
+            this.targetPanY,
+            this.targetZoom
+          );
+          const desiredZ = THREE.MathUtils.clamp(
+            this.targetZoom * factor,
+            this.getMinZoom(),
+            this.getMaxZoom()
+          );
+          const rect = this.renderer.domElement.getBoundingClientRect();
+          const ndcX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+          const ndcY = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+          const { viewW: nextW, viewH: nextH } = this.getViewDimensionsFor(desiredZ);
+          const next = this.clampCameraState(
+            anchor.x - ndcX * nextW * 0.5,
+            anchor.y - ndcY * nextH * 0.5,
+            desiredZ
+          );
+          this.targetPanX = next.panX;
+          this.targetPanY = next.panY;
+          this.targetZoom = next.zoom;
         }
       },
       { passive: false }
@@ -730,14 +868,19 @@ export class DioramaRenderer {
     this.clockSec += dt;
 
     const damp = 1 - Math.exp(-14 * dt);
-    this.panX = THREE.MathUtils.lerp(this.panX, this.targetPanX, damp);
-    this.panY = THREE.MathUtils.lerp(this.panY, this.targetPanY, damp);
-    this.zoom = THREE.MathUtils.lerp(this.zoom, this.targetZoom, damp);
+    const nextPanX = THREE.MathUtils.lerp(this.panX, this.targetPanX, damp);
+    const nextPanY = THREE.MathUtils.lerp(this.panY, this.targetPanY, damp);
+    const nextZoom = THREE.MathUtils.lerp(this.zoom, this.targetZoom, damp);
+    // Strict per-frame clamp ensures even during button/wheel lerps, ZERO off-map void ever appears!
+    const clampedLive = this.clampCameraState(nextPanX, nextPanY, nextZoom);
+    this.panX = clampedLive.panX;
+    this.panY = clampedLive.panY;
+    this.zoom = clampedLive.zoom;
 
     if (this.victoryMode && this.blueprint) {
       // Gentle panoramic sweep across the sparkling clean street on victory!
       const { viewW } = this.getViewDimensions();
-      const sweep = Math.max(0, (this.blueprint.dioramaWorldSize.x - viewW) * 0.35);
+      const sweep = Math.max(0, (this.blueprint.dioramaWorldSize.x - viewW) * 0.45);
       this.targetPanX = Math.sin(this.clockSec * 0.45) * sweep;
     }
 
@@ -791,7 +934,14 @@ export class DioramaRenderer {
     const h = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(w, h);
     if (this.blueprint) {
-      this.clampPan();
+      const cTarget = this.clampCameraState(this.targetPanX, this.targetPanY, this.targetZoom);
+      this.targetPanX = cTarget.panX;
+      this.targetPanY = cTarget.panY;
+      this.targetZoom = cTarget.zoom;
+      const cLive = this.clampCameraState(this.panX, this.panY, this.zoom);
+      this.panX = cLive.panX;
+      this.panY = cLive.panY;
+      this.zoom = cLive.zoom;
       this.updateCameraTransform();
     }
   }

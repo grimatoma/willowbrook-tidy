@@ -311,9 +311,187 @@ def clean_small_specks(cell: Image.Image, min_pixels: int = 80) -> Image.Image:
     return cell
 
 
-def process_sheet(raw_path: Path, out_png: Path, out_json: Path, item_names: list[str] | None = None) -> dict:
+def detect_chroma_mode(img: Image.Image) -> tuple[str, tuple[int, int, int]]:
+    """Sample perimeter pixels to auto-detect chroma-green, chroma-magenta, or white."""
+    rgb = img.convert("RGB")
+    w, h = rgb.size
+    px = rgb.load()
+    rs: list[int] = []
+    gs: list[int] = []
+    bs: list[int] = []
+    step_x = max(1, w // 40)
+    step_y = max(1, h // 40)
+    for x in range(0, w, step_x):
+        for y in (1, h - 2):
+            r, g, b = px[x, y]
+            rs.append(r)
+            gs.append(g)
+            bs.append(b)
+    for y in range(0, h, step_y):
+        for x in (1, w - 2):
+            r, g, b = px[x, y]
+            rs.append(r)
+            gs.append(g)
+            bs.append(b)
+    rs.sort()
+    gs.sort()
+    bs.sort()
+    mid = len(rs) // 2
+    bg_r, bg_g, bg_b = rs[mid], gs[mid], bs[mid]
+
+    if bg_g - max(bg_r, bg_b) > 70:
+        return "chroma-green", (bg_r, bg_g, bg_b)
+    if min(bg_r, bg_b) - bg_g > 70:
+        return "chroma-magenta", (bg_r, bg_g, bg_b)
+    return "white", (bg_r, bg_g, bg_b)
+
+
+def remove_background_chroma(
+    img: Image.Image,
+    mode: str,
+    bg_rgb: tuple[int, int, int],
+) -> Image.Image:
+    """
+    Studio-grade chroma-key matte + un-premultiplication + 2-pass color despill.
+    Cleanly removes exterior backdrop AND every enclosed interior hole (scrunchie centers,
+    claw clip teeth, bonsai branches, lavender stems, whisk wires, scissor rings, pretzel holes)
+    with zero green/magenta halo and zero damage to white/cream/pastel objects.
+    """
+    rgba = img.convert("RGBA")
+    w, h = rgba.size
+    px = rgba.load()
+    bg_r, bg_g, bg_b = bg_rgb
+
+    is_green = mode == "chroma-green"
+    bg_dom = (
+        max(120, bg_g - max(bg_r, bg_b))
+        if is_green
+        else max(120, min(bg_r, bg_b) - bg_g)
+    )
+
+    # Tight dual-threshold ramp relative to sampled screen dominance:
+    # dom <= lo -> solid foreground; dom >= hi -> pure transparent; between -> unpremultiplied AA
+    lo = 20 if is_green else 26
+    hi = max(62, int(bg_dom * 0.35)) if is_green else max(76, int(bg_dom * 0.42))
+    span = float(hi - lo)
+
+    is_trans = bytearray(w * h)
+
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            r, g, b, _ = px[x, y]
+            if is_green:
+                dom = g - (r if r > b else b)
+                screen_bright = g >= 58
+            else:
+                # Hue-pure magenta dominance: penalizes R!=B imbalance so blue-violet
+                # lavender petals, purple grapes, and ruby raspberries stay 100% solid!
+                dom = (r if r < b else b) - g - int(abs(r - b) * 0.72)
+                screen_bright = (r >= 70 and b >= 70) and (r + b >= 155)
+
+            if not screen_bright or dom <= lo:
+                continue
+
+            if dom >= hi:
+                px[x, y] = (0, 0, 0, 0)
+                is_trans[row + x] = 1
+                continue
+
+            # Soft anti-aliased transition pixel: recover un-premultiplied foreground color
+            t = (dom - lo) / span
+            alpha_f = max(0.0, min(1.0, 1.0 - t))
+            alpha_i = int(round(alpha_f * 255))
+            if alpha_i < 20:
+                px[x, y] = (0, 0, 0, 0)
+                is_trans[row + x] = 1
+                continue
+
+            inv_a = 1.0 / max(alpha_f, 0.22)
+            fr = int(max(0, min(255, (r - (1.0 - alpha_f) * bg_r) * inv_a)))
+            fg = int(max(0, min(255, (g - (1.0 - alpha_f) * bg_g) * inv_a)))
+            fb = int(max(0, min(255, (b - (1.0 - alpha_f) * bg_b) * inv_a)))
+
+            # Despill edge pixel immediately
+            if is_green:
+                cap = max(fr, fb)
+                if fg > cap:
+                    fg = cap
+            else:
+                # Suppress magenta bounce on semi-transparent fringe pixels
+                excess = min(fr, fb) - fg
+                if excess > 0:
+                    fr = max(0, fr - excess)
+                    fb = max(0, fb - excess)
+
+            px[x, y] = (fr, fg, fb, alpha_i)
+
+    # 2-pass border despill (strips any faint 1-2px green/magenta bounce clinging to dark outlines)
+    near_trans = bytearray(is_trans)
+    for _pass in range(2):
+        next_near = bytearray(near_trans)
+        for y in range(1, h - 1):
+            row = y * w
+            for x in range(1, w - 1):
+                idx = row + x
+                if is_trans[idx]:
+                    continue
+                touches = (
+                    near_trans[idx - 1]
+                    or near_trans[idx + 1]
+                    or near_trans[idx - w]
+                    or near_trans[idx + w]
+                    or near_trans[idx - w - 1]
+                    or near_trans[idx - w + 1]
+                    or near_trans[idx + w - 1]
+                    or near_trans[idx + w + 1]
+                )
+                if not touches:
+                    continue
+                next_near[idx] = 1
+                r, g, b, a = px[x, y]
+                if a == 0:
+                    continue
+                if is_green:
+                    cap = max(r, b)
+                    if g > cap + 2:
+                        # Blend away green spill without darkening luminance harshly
+                        spill = g - cap
+                        new_g = cap + 2
+                        # Slightly warm neutral compensation so dark brown outlines stay rich
+                        px[x, y] = (min(255, r + spill // 6), new_g, min(255, b + spill // 8), a)
+                else:
+                    mn_rb = r if r < b else b
+                    pure_mag = mn_rb - g - int(abs(r - b) * 0.45)
+                    if pure_mag > 2:
+                        # Despill balanced magenta fringe right along the transparent border
+                        drop = int(pure_mag * (0.92 if _pass == 0 else 0.6))
+                        nr = max(g, r - drop)
+                        nb = max(g, b - drop)
+                        px[x, y] = (nr, g, nb, a)
+        near_trans = next_near
+
+    return rgba
+
+
+def remove_background_auto(img: Image.Image, mode: str = "auto") -> tuple[Image.Image, str]:
+    """Auto-select chroma-green, chroma-magenta, or white cutout pipeline."""
+    detected_mode, bg_rgb = detect_chroma_mode(img)
+    use_mode = detected_mode if mode == "auto" else mode
+    if use_mode in ("chroma-green", "chroma-magenta"):
+        return remove_background_chroma(img, use_mode, bg_rgb), use_mode
+    return remove_background_floodfill(img), "white"
+
+
+def process_sheet(
+    raw_path: Path,
+    out_png: Path,
+    out_json: Path,
+    item_names: list[str] | None = None,
+    mode: str = "auto",
+) -> dict:
     raw = Image.open(raw_path)
-    cutout = remove_background_floodfill(raw)
+    cutout, used_mode = remove_background_auto(raw, mode=mode)
 
     x_cuts = find_grid_cuts(cutout, GRID_COLS, axis=0)
     y_cuts = find_grid_cuts(cutout, GRID_ROWS, axis=1)
@@ -373,6 +551,7 @@ def process_sheet(raw_path: Path, out_png: Path, out_json: Path, item_names: lis
         "width": atlas.width,
         "height": atlas.height,
         "cell_size": CELL_SIZE,
+        "cutout_mode": used_mode,
         "item_count": len(cells_meta),
         "items": cells_meta,
     }

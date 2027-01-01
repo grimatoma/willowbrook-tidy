@@ -221,21 +221,12 @@ export class AppController {
     const screen = document.createElement("div");
     screen.className = "gameplay-screen";
 
-    const stage = document.createElement("div");
-    stage.className = "three-stage";
-    screen.appendChild(stage);
-
-    const debugLayer = document.createElement("div");
-    debugLayer.className = "debug-overlay-layer";
-    screen.appendChild(debugLayer);
-
-    this.fxLayer = document.createElement("div");
-    this.fxLayer.className = "fx-layer";
-    screen.appendChild(this.fxLayer);
-
-    // Top HUD
+    // Top HUD (clean flex header above playfield — never hides items!)
     this.topHudEl = document.createElement("div");
     this.topHudEl.className = "top-hud";
+
+    const topHudInner = document.createElement("div");
+    topHudInner.className = "hud-inner";
 
     const navBar = document.createElement("div");
     navBar.className = "sb-card nav-bar";
@@ -272,10 +263,25 @@ export class AppController {
     this.missionRowEl = document.createElement("div");
     this.missionRowEl.className = "mission-row";
 
-    this.toastHostEl = document.createElement("div");
-
-    this.topHudEl.append(navBar, this.missionRowEl, this.toastHostEl);
+    topHudInner.append(navBar, this.missionRowEl);
+    this.topHudEl.appendChild(topHudInner);
     screen.appendChild(this.topHudEl);
+
+    // Middle Playfield Viewport (fills 100% between Top HUD & Bottom HUD, ZERO off-map void!)
+    const playfield = document.createElement("div");
+    playfield.className = "playfield-viewport";
+
+    const stage = document.createElement("div");
+    stage.className = "three-stage";
+    playfield.appendChild(stage);
+
+    const debugLayer = document.createElement("div");
+    debugLayer.className = "debug-overlay-layer";
+    playfield.appendChild(debugLayer);
+
+    this.toastHostEl = document.createElement("div");
+    this.toastHostEl.className = "toast-host";
+    playfield.appendChild(this.toastHostEl);
 
     const camControls = document.createElement("div");
     camControls.className = "cam-controls";
@@ -308,11 +314,23 @@ export class AppController {
     });
 
     camControls.append(zoomInBtn, zoomOutBtn, resetViewBtn);
-    screen.appendChild(camControls);
+    playfield.appendChild(camControls);
 
-    // Bottom Golf-Par Bank HUD
+    // Horizontal scroll panorama indicator floating cleanly at bottom-center of playfield
+    this.scrollTrackEl = document.createElement("div");
+    this.scrollTrackEl.className = "pan-indicator";
+    this.scrollTrackEl.innerHTML = `<span class="pan-arrow">◀</span><div class="pan-track"><div class="pan-thumb"></div></div><span class="pan-arrow">▶</span>`;
+    this.scrollThumbEl = this.scrollTrackEl.querySelector(".pan-thumb") as HTMLDivElement;
+    playfield.appendChild(this.scrollTrackEl);
+
+    screen.appendChild(playfield);
+
+    // Bottom Golf-Par Bank HUD (clean flex footer below playfield)
     this.bottomHudEl = document.createElement("div");
     this.bottomHudEl.className = "bottom-hud";
+
+    const bottomHudInner = document.createElement("div");
+    bottomHudInner.className = "hud-inner";
 
     const bankPanel = document.createElement("div");
     bankPanel.className = "sb-card bank-panel";
@@ -329,16 +347,13 @@ export class AppController {
     this.bankScrollEl.className = "bank-scroll";
 
     bankPanel.append(bankHeader, this.bankScrollEl);
-
-    // Horizontal scroll panorama indicator above the Bank
-    this.scrollTrackEl = document.createElement("div");
-    this.scrollTrackEl.className = "pan-indicator";
-    this.scrollTrackEl.innerHTML = `<span class="pan-arrow">◀</span><div class="pan-track"><div class="pan-thumb"></div></div><span class="pan-arrow">▶</span>`;
-    this.scrollThumbEl = this.scrollTrackEl.querySelector(".pan-thumb") as HTMLDivElement;
-    this.bottomHudEl.appendChild(this.scrollTrackEl);
-
-    this.bottomHudEl.appendChild(bankPanel);
+    bottomHudInner.appendChild(bankPanel);
+    this.bottomHudEl.appendChild(bottomHudInner);
     screen.appendChild(this.bottomHudEl);
+
+    this.fxLayer = document.createElement("div");
+    this.fxLayer.className = "fx-layer";
+    screen.appendChild(this.fxLayer);
 
     this.victoryHostEl = document.createElement("div");
     screen.appendChild(this.victoryHostEl);
@@ -378,7 +393,7 @@ export class AppController {
     this.victoryHostEl.innerHTML = "";
     this.toastHostEl.innerHTML = "";
     this.topHudEl.style.display = "flex";
-    this.bottomHudEl.style.display = "block";
+    this.bottomHudEl.style.display = "flex";
 
     const t0 = performance.now();
     this.currentLevel = generateValidatedLevel(
@@ -1055,7 +1070,7 @@ export class AppController {
       const x = omt * omt * fromX + 2 * omt * t * midX + t * t * toX;
       const y = omt * omt * fromY + 2 * omt * t * midY + t * t * toY;
       const sc = 1.18 - 0.45 * t;
-      img.style.transform = `translate(${x - 32}px, ${y - 32}px) scale(${sc})`;
+      img.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${sc})`;
       if (raw < 1) {
         requestAnimationFrame(step);
       } else {

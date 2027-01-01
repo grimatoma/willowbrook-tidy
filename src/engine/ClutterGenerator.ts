@@ -139,13 +139,22 @@ function generateCandidate(
   const shuffledCats = rng.shuffle([...chosenCats]);
   const wave1Missions: MissionSpec[] = [];
   const wave2Missions: MissionSpec[] = [];
+  const wave3Missions: MissionSpec[] = [];
   const spawnPool: ItemDef[] = [];
 
   for (let i = 0; i < shuffledCats.length; i++) {
     const cat = shuffledCats[i];
     const totalForCat = basePerCat + (i < remainder ? 1 : 0);
 
-    if (totalForCat >= 11) {
+    // Split larger category pools into snappy 5-8 item waves kept far apart in the queue
+    if (totalForCat >= 16) {
+      const w1 = Math.floor(totalForCat / 3);
+      const w2 = Math.floor((totalForCat - w1) / 2);
+      const w3 = totalForCat - w1 - w2;
+      wave1Missions.push({ categoryId: cat.id, target: w1 });
+      wave2Missions.push({ categoryId: cat.id, target: w2 });
+      wave3Missions.push({ categoryId: cat.id, target: w3 });
+    } else if (totalForCat >= 10) {
       const w1 = Math.floor(totalForCat / 2);
       const w2 = totalForCat - w1;
       wave1Missions.push({ categoryId: cat.id, target: w1 });
@@ -160,23 +169,57 @@ function generateCandidate(
     }
   }
 
-  // Keep wave 1 and wave 2 naturally separated across the mission queue
+  // Keep waves naturally separated across the mission queue
   rng.shuffle(wave1Missions);
   rng.shuffle(wave2Missions);
-  const missionQueue: MissionSpec[] = [...wave1Missions, ...wave2Missions];
+  rng.shuffle(wave3Missions);
+  const missionQueue: MissionSpec[] = [...wave1Missions, ...wave2Missions, ...wave3Missions];
 
-  // 3. Organic clutter clusters scaled proportionally to the expanded diorama world size
+  // 3. Stratified organic clutter clusters covering EVERY zone & quadrant evenly (zero empty thirds!)
   const worldScale = blueprint.dioramaWorldSize.x / 1400;
   const zones = blueprint.zones;
   const clusters: Cluster[] = [];
-  const clusterTotal = Math.max(zones.length * 2, blueprint.clusterCount);
-  for (let ci = 0; ci < clusterTotal; ci++) {
-    const z = ci < zones.length ? zones[ci] : pickWeightedZone(zones, rng);
+  const subCols = 2;
+  const subRows = 2;
+  for (const z of zones) {
+    let minX = z.polygon[0].x, maxX = z.polygon[0].x;
+    let minY = z.polygon[0].y, maxY = z.polygon[0].y;
+    for (const p of z.polygon) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const cellW = (maxX - minX) / subCols;
+    const cellH = (maxY - minY) / subRows;
+    for (let ry = 0; ry < subRows; ry++) {
+      for (let rx = 0; rx < subCols; rx++) {
+        let center: Vec2 | null = null;
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const cx = minX + (rx + rng.range(0.18, 0.82)) * cellW;
+          const cy = minY + (ry + rng.range(0.18, 0.82)) * cellH;
+          if (pointInPolygon(cx, cy, z.polygon)) {
+            center = { x: cx, y: cy };
+            break;
+          }
+        }
+        clusters.push({
+          zone: z,
+          center: center ?? randomPointInPolygon(z.polygon, rng),
+          count: 0,
+          radius: rng.range(110, 175) * worldScale,
+        });
+      }
+    }
+  }
+  const clusterTotal = Math.max(clusters.length, blueprint.clusterCount);
+  while (clusters.length < clusterTotal) {
+    const z = pickWeightedZone(zones, rng);
     clusters.push({
       zone: z,
       center: randomPointInPolygon(z.polygon, rng),
       count: 0,
-      radius: rng.range(125, 225) * worldScale,
+      radius: rng.range(115, 185) * worldScale,
     });
   }
 
@@ -277,15 +320,14 @@ function pickWeightedZone(zones: PlacementZone[], rng: SeededRNG): PlacementZone
 }
 
 function pickClusterForCategory(clusters: Cluster[], catId: string, rng: SeededRNG): Cluster {
-  if (rng.next() < 0.25) {
-    return clusters[rng.intRange(0, clusters.length - 1)];
-  }
+  // Strong load-balancing ensures the ENTIRE panorama fills richly from wall to wall
   const weights: number[] = [];
   let total = 0;
+  const randomMix = rng.next() < 0.25;
   for (const cl of clusters) {
-    const aff = cl.zone.categoryAffinities[catId] ?? 1.0;
-    const penalty = 1.0 / (1.0 + cl.count * 0.12);
-    const w = Math.max(0.05, aff * penalty);
+    const aff = randomMix ? 1.0 : (cl.zone.categoryAffinities[catId] ?? 1.0);
+    const penalty = 1.0 / (1.0 + cl.count * 0.58);
+    const w = Math.max(0.04, aff * penalty);
     weights.push(w);
     total += w;
   }

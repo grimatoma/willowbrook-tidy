@@ -232,33 +232,33 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       dioramaWorldSize: s1Size,
       mapPinNormalized: { x: 0.28, y: 0.57 },
       categoryIds: ["hair_styling", "nail_care", "makeup_vanity", "potted_plants", "tea_cups"],
-      targetItemCount: 56,
+      targetItemCount: 92,
       initialActiveMissions: 2,
       maxActiveMissions: 3,
-      parTimeSeconds: 175,
-      minBuriedRatio: 0.26,
-      maxSolverPeakBank: 4,
+      parTimeSeconds: 225,
+      minBuriedRatio: 0.34,
+      maxSolverPeakBank: 5,
       minSolverPeakBank: 0,
-      clutterScale: 0.44,
-      clusterCount: 10,
+      clutterScale: 0.49,
+      clusterCount: 16,
       zones: [
         makeZone(
           "parlor_hardwood",
-          [[0.05, 0.39], [0.33, 0.39], [0.30, 0.93], [0.04, 0.93]],
-          s1Size, 0, 2.2,
-          { hair_styling: 2.6, nail_care: 2.4, makeup_vanity: 2.5 }
+          [[0.04, 0.36], [0.34, 0.36], [0.31, 0.94], [0.03, 0.94]],
+          s1Size, 0, 2.5,
+          { hair_styling: 2.3, nail_care: 2.2, makeup_vanity: 2.3, tea_cups: 1.3 }
         ),
         makeZone(
           "courtyard_center",
-          [[0.36, 0.41], [0.68, 0.41], [0.68, 0.93], [0.33, 0.93]],
+          [[0.34, 0.39], [0.68, 0.39], [0.67, 0.94], [0.32, 0.94]],
           s1Size, 0, 2.6,
-          { tea_cups: 1.8, hair_styling: 1.5, nail_care: 1.5, potted_plants: 1.4 }
+          { tea_cups: 1.8, hair_styling: 1.6, nail_care: 1.6, potted_plants: 1.5, makeup_vanity: 1.5 }
         ),
         makeZone(
           "garden_patio_right",
-          [[0.66, 0.41], [0.95, 0.41], [0.95, 0.93], [0.66, 0.93]],
-          s1Size, 0, 2.2,
-          { potted_plants: 2.8, tea_cups: 2.0 }
+          [[0.66, 0.39], [0.96, 0.39], [0.96, 0.94], [0.66, 0.94]],
+          s1Size, 0, 2.5,
+          { potted_plants: 2.5, tea_cups: 1.9, nail_care: 1.3 }
         ),
       ],
       introDialogue: [
@@ -287,33 +287,33 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
         "baked_goods", "baking_tools", "coffee_gear", "fresh_fruit",
         "gift_ribbons", "picnic_linens", "potted_plants",
       ],
-      targetItemCount: 84,
+      targetItemCount: 118,
       initialActiveMissions: 3,
       maxActiveMissions: 3,
-      parTimeSeconds: 260,
-      minBuriedRatio: 0.3,
+      parTimeSeconds: 295,
+      minBuriedRatio: 0.35,
       maxSolverPeakBank: 5,
       minSolverPeakBank: 1,
-      clutterScale: 0.42,
-      clusterCount: 14,
+      clutterScale: 0.48,
+      clusterCount: 18,
       zones: [
         makeZone(
           "boulevard_west",
-          [[0.04, 0.38], [0.36, 0.38], [0.36, 0.93], [0.04, 0.93]],
+          [[0.03, 0.35], [0.36, 0.35], [0.36, 0.94], [0.03, 0.94]],
           s2Size, 0, 2.6,
-          { baked_goods: 2.3, baking_tools: 2.4, coffee_gear: 2.2 }
+          { baked_goods: 2.2, baking_tools: 2.3, coffee_gear: 2.1, fresh_fruit: 1.4 }
         ),
         makeZone(
           "boulevard_center",
-          [[0.34, 0.38], [0.68, 0.38], [0.68, 0.93], [0.34, 0.93]],
+          [[0.34, 0.35], [0.68, 0.35], [0.68, 0.94], [0.34, 0.94]],
           s2Size, 0, 2.6,
-          { baked_goods: 2.0, fresh_fruit: 2.1, gift_ribbons: 2.1, picnic_linens: 1.8 }
+          { baked_goods: 1.9, fresh_fruit: 2.0, gift_ribbons: 2.0, picnic_linens: 1.8 }
         ),
         makeZone(
           "boulevard_east",
-          [[0.66, 0.38], [0.96, 0.38], [0.96, 0.93], [0.66, 0.93]],
-          s2Size, 0, 2.4,
-          { potted_plants: 2.6, picnic_linens: 2.2, coffee_gear: 1.8, fresh_fruit: 1.8 }
+          [[0.66, 0.35], [0.97, 0.35], [0.97, 0.94], [0.66, 0.94]],
+          s2Size, 0, 2.6,
+          { potted_plants: 2.4, picnic_linens: 2.1, coffee_gear: 1.8, fresh_fruit: 1.8 }
         ),
       ],
       introDialogue: [
@@ -341,33 +341,33 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
         "art_stationery", "toys_plushies", "gardening_tools", "hats_accessories",
         "musical_instruments", "lanterns_lighting", "books_scrolls", "baked_goods",
       ],
-      targetItemCount: 124,
+      targetItemCount: 144,
       initialActiveMissions: 3,
       maxActiveMissions: 3,
-      parTimeSeconds: 360,
-      minBuriedRatio: 0.28,
+      parTimeSeconds: 380,
+      minBuriedRatio: 0.36,
       maxSolverPeakBank: 5,
       minSolverPeakBank: 1,
-      clutterScale: 0.44,
-      clusterCount: 14,
+      clutterScale: 0.49,
+      clusterCount: 20,
       zones: [
         makeZone(
           "promenade_west",
-          [[0.04, 0.33], [0.35, 0.33], [0.35, 0.93], [0.04, 0.93]],
+          [[0.03, 0.31], [0.35, 0.31], [0.35, 0.94], [0.03, 0.94]],
           s3Size, 0, 2.8,
-          { gardening_tools: 2.5, art_stationery: 2.3, books_scrolls: 2.2 }
+          { gardening_tools: 2.3, art_stationery: 2.2, books_scrolls: 2.1, toys_plushies: 1.5 }
         ),
         makeZone(
           "promenade_center",
-          [[0.33, 0.35], [0.67, 0.35], [0.67, 0.93], [0.33, 0.93]],
-          s3Size, 0, 3.0,
+          [[0.33, 0.32], [0.67, 0.32], [0.67, 0.94], [0.33, 0.94]],
+          s3Size, 0, 2.8,
           { toys_plushies: 2.0, musical_instruments: 2.0, lanterns_lighting: 2.0, hats_accessories: 1.8 }
         ),
         makeZone(
           "promenade_east",
-          [[0.65, 0.33], [0.96, 0.33], [0.96, 0.93], [0.65, 0.93]],
+          [[0.65, 0.31], [0.97, 0.31], [0.97, 0.94], [0.65, 0.94]],
           s3Size, 0, 2.8,
-          { baked_goods: 2.5, hats_accessories: 2.2, lanterns_lighting: 2.1, musical_instruments: 1.9 }
+          { baked_goods: 2.3, hats_accessories: 2.1, lanterns_lighting: 2.0, musical_instruments: 1.9 }
         ),
       ],
       introDialogue: [

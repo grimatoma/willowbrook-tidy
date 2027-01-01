@@ -247,6 +247,20 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #f0dfc4;
+}
+
+.playfield-viewport {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #e8d2b2;
+  border-top: 2.5px solid var(--brown);
+  border-bottom: 2.5px solid var(--brown);
 }
 
 .three-stage {
@@ -264,6 +278,16 @@ body {
   z-index: 2;
   overflow: hidden;
   display: none;
+}
+
+.toast-host {
+  position: absolute;
+  top: clamp(8px, 1.5vmin, 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 720px);
+  z-index: 14;
+  pointer-events: none;
 }
 
 .occ-debug-pill {
@@ -305,20 +329,20 @@ body {
 
 /* TOP HUD */
 .top-hud {
-  position: absolute;
-  top: max(clamp(10px, 2vmin, 24px), env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(96vw, 960px);
+  flex-shrink: 0;
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: clamp(8px, 1.6vmin, 14px);
+  justify-content: center;
+  padding: max(clamp(6px, 1.3vmin, 12px), env(safe-area-inset-top)) clamp(8px, 1.6vmin, 16px) clamp(6px, 1.3vmin, 12px);
+  background: #f5e6cf;
   z-index: 10;
-  pointer-events: none;
 }
 
-.top-hud > * {
-  pointer-events: auto;
+.hud-inner {
+  width: min(100%, 960px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vmin, 10px);
 }
 
 .nav-bar {
@@ -451,29 +475,32 @@ body {
 
 /* BOTTOM GOLF-PAR BANK TRAY */
 .bottom-hud {
-  position: absolute;
-  bottom: max(clamp(10px, 2vmin, 24px), env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(96vw, 960px);
+  flex-shrink: 0;
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: clamp(6px, 1.2vmin, 10px);
+  justify-content: center;
+  padding: clamp(6px, 1.3vmin, 12px) clamp(8px, 1.6vmin, 16px) max(clamp(8px, 1.6vmin, 16px), env(safe-area-inset-bottom));
+  background: #f5e6cf;
   z-index: 10;
 }
 
 .pan-indicator {
-  align-self: center;
-  width: min(64%, 360px);
+  position: absolute;
+  bottom: clamp(8px, 1.6vmin, 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(64%, 340px);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
   border-radius: 99px;
-  background: rgba(255, 247, 235, 0.88);
-  border: 2px solid rgba(92, 58, 33, 0.5);
+  background: rgba(255, 247, 235, 0.9);
+  border: 2px solid rgba(92, 58, 33, 0.55);
+  box-shadow: 0 2px 8px rgba(68, 38, 16, 0.18);
   transition: opacity 0.2s ease;
   pointer-events: none;
+  z-index: 12;
 }
 
 .pan-arrow {
@@ -552,8 +579,8 @@ body {
 
 .bank-slot {
   flex: 0 0 calc((100% - clamp(28px, 5.6vmin, 56px)) / 5);
-  min-width: clamp(68px, 14vmin, 140px);
-  height: clamp(82px, 16.5vmin, 148px);
+  min-width: clamp(64px, 13.5vmin, 136px);
+  height: clamp(72px, 14.5vmin, 130px);
   background: var(--warm-slot);
   border: clamp(2px, 0.42vmin, 3.5px) solid var(--brown-soft);
   border-radius: clamp(13px, 2.5vmin, 22px);
@@ -561,7 +588,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(4px, 0.8vmin, 8px);
+  padding: clamp(4px, 0.7vmin, 7px);
   position: relative;
 }
 
