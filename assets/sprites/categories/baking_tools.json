@@ -1,0 +1,313 @@
+{
+  "sheet": "baking_tools.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Rolling Pin",
+      "region": [
+        24,
+        63,
+        464,
+        385
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.311
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Wire Whisk",
+      "region": [
+        545,
+        24,
+        446,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.298
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Piping Bag",
+      "region": [
+        1048,
+        27,
+        464,
+        457
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.308
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Silicone Spatula",
+      "region": [
+        1560,
+        35,
+        464,
+        441
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.26
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Measuring Cups",
+      "region": [
+        24,
+        563,
+        464,
+        409
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.572
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Flour Sifter",
+      "region": [
+        536,
+        542,
+        464,
+        451
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.733
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Muffin Tin",
+      "region": [
+        1048,
+        612,
+        464,
+        311
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.605
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Oven Mitt",
+      "region": [
+        1560,
+        560,
+        464,
+        415
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.554
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Pastry Brush",
+      "region": [
+        28,
+        1048,
+        456,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.288
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Star Cookie Cutter",
+      "region": [
+        536,
+        1074,
+        464,
+        411
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.656
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Mixing Bowl",
+      "region": [
+        1048,
+        1095,
+        464,
+        369
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.753
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Kitchen Scale",
+      "region": [
+        1617,
+        1048,
+        349,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.716
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Wooden Spoon",
+      "region": [
+        24,
+        1568,
+        464,
+        448
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.285
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Dough Scraper",
+      "region": [
+        536,
+        1623,
+        464,
+        337
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.546
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Cake Server",
+      "region": [
+        1048,
+        1579,
+        464,
+        426
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.282
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Egg Timer",
+      "region": [
+        1560,
+        1561,
+        464,
+        461
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.766
+    }
+  ]
+}

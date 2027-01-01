@@ -1,0 +1,313 @@
+{
+  "sheet": "art_stationery.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Fountain Pen",
+      "region": [
+        41,
+        24,
+        429,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.366
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Watercolor Tin",
+      "region": [
+        536,
+        37,
+        464,
+        437
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.63
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Paintbrushes",
+      "region": [
+        1094,
+        24,
+        371,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.256
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Sketchbook",
+      "region": [
+        1560,
+        45,
+        464,
+        422
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.611
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Colored Pencils",
+      "region": [
+        24,
+        543,
+        464,
+        449
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.628
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Tape Dispenser",
+      "region": [
+        536,
+        564,
+        464,
+        408
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.705
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Wooden Ruler",
+      "region": [
+        1048,
+        538,
+        464,
+        459
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.317
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Ink Bottle",
+      "region": [
+        1588,
+        536,
+        408,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.746
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Pastel Chalks",
+      "region": [
+        30,
+        1048,
+        451,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.647
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Wax Crayons",
+      "region": [
+        536,
+        1072,
+        464,
+        416
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.53
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Glue Stick",
+      "region": [
+        1126,
+        1048,
+        308,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.604
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Block Eraser",
+      "region": [
+        1560,
+        1105,
+        464,
+        349
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.567
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Pencil Sharpener",
+      "region": [
+        38,
+        1560,
+        436,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.496
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Binder Clips",
+      "region": [
+        550,
+        1560,
+        435,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.434
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Pocket Notebook",
+      "region": [
+        1048,
+        1569,
+        464,
+        445
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.635
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Mixing Palette",
+      "region": [
+        1560,
+        1591,
+        464,
+        402
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.745
+    }
+  ]
+}

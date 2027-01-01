@@ -1,0 +1,313 @@
+{
+  "sheet": "nail_care.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Coral Polish",
+      "region": [
+        133,
+        24,
+        246,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.716
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Mint Polish",
+      "region": [
+        658,
+        24,
+        219,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.77
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Lavender Polish",
+      "region": [
+        1146,
+        24,
+        267,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.643
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Glitter Polish",
+      "region": [
+        1701,
+        24,
+        182,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.803
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Heart Polish",
+      "region": [
+        115,
+        536,
+        282,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.632
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Sky Blue Polish",
+      "region": [
+        657,
+        536,
+        221,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.686
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Nail File",
+      "region": [
+        1052,
+        536,
+        456,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.295
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Nail Clippers",
+      "region": [
+        1560,
+        544,
+        464,
+        447
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.406
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Mini UV Lamp",
+      "region": [
+        24,
+        1105,
+        464,
+        349
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.612
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Toe Separator",
+      "region": [
+        536,
+        1089,
+        464,
+        381
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.446
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Cuticle Pusher",
+      "region": [
+        1048,
+        1053,
+        464,
+        454
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.13
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Polish Remover",
+      "region": [
+        1684,
+        1048,
+        215,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.846
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Cotton Pad Jar",
+      "region": [
+        104,
+        1560,
+        303,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.854
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Nail Art Brush",
+      "region": [
+        538,
+        1560,
+        459,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.128
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Nail Gems Wheel",
+      "region": [
+        1048,
+        1588,
+        464,
+        407
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.807
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Cuticle Sticks",
+      "region": [
+        1570,
+        1560,
+        443,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.362
+    }
+  ]
+}

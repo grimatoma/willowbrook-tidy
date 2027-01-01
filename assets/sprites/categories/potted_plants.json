@@ -1,0 +1,313 @@
+{
+  "sheet": "potted_plants.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Succulent Pot",
+      "region": [
+        82,
+        24,
+        347,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.731
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Hanging Fern",
+      "region": [
+        601,
+        24,
+        334,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.368
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Mini Rose Pot",
+      "region": [
+        1089,
+        24,
+        381,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.594
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Flowering Cactus",
+      "region": [
+        1652,
+        24,
+        279,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.756
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Orchid Vase",
+      "region": [
+        97,
+        536,
+        318,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.397
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Watering Can",
+      "region": [
+        536,
+        568,
+        464,
+        399
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.541
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Tulip Bouquet",
+      "region": [
+        1115,
+        536,
+        329,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.545
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Mini Bonsai",
+      "region": [
+        1579,
+        536,
+        426,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.531
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Basil Herb Pot",
+      "region": [
+        81,
+        1048,
+        349,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.624
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Monstera Pot",
+      "region": [
+        589,
+        1048,
+        357,
+        464
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.6
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Daisy Pot",
+      "region": [
+        1105,
+        1048,
+        350,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.671
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Trailing Ivy",
+      "region": [
+        1560,
+        1048,
+        464,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.571
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Lavender Bucket",
+      "region": [
+        82,
+        1560,
+        347,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.553
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Sunflower Jar",
+      "region": [
+        607,
+        1560,
+        321,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.598
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Bulb Vase",
+      "region": [
+        1167,
+        1560,
+        226,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.612
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Jade Plant",
+      "region": [
+        1611,
+        1560,
+        361,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.609
+    }
+  ]
+}

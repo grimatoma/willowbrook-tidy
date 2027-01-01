@@ -1,0 +1,313 @@
+{
+  "sheet": "fresh_fruit.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Red Apple",
+      "region": [
+        64,
+        24,
+        383,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.725
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Banana Bunch",
+      "region": [
+        536,
+        41,
+        464,
+        429
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.588
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Strawberries",
+      "region": [
+        1048,
+        39,
+        464,
+        433
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.708
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Lemon",
+      "region": [
+        1560,
+        40,
+        464,
+        431
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.616
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Peach",
+      "region": [
+        42,
+        536,
+        428,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.719
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Green Pear",
+      "region": [
+        615,
+        536,
+        306,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.621
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Purple Grapes",
+      "region": [
+        1048,
+        548,
+        464,
+        439
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.557
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Cherries",
+      "region": [
+        1584,
+        536,
+        416,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.538
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Orange",
+      "region": [
+        24,
+        1048,
+        464,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.789
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Blueberries",
+      "region": [
+        536,
+        1069,
+        464,
+        421
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.697
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Watermelon Slice",
+      "region": [
+        1048,
+        1064,
+        464,
+        431
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.605
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Pineapple",
+      "region": [
+        1675,
+        1048,
+        233,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.712
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Kiwi Half",
+      "region": [
+        24,
+        1564,
+        464,
+        455
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.773
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Plum",
+      "region": [
+        566,
+        1560,
+        403,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.724
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Fresh Fig",
+      "region": [
+        1080,
+        1560,
+        399,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.674
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Raspberries",
+      "region": [
+        1560,
+        1609,
+        464,
+        365
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.678
+    }
+  ]
+}

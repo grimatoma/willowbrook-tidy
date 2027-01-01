@@ -1,0 +1,10 @@
+# Godot 4 cache & build artifacts
+.godot/
+build/
+*.translation
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

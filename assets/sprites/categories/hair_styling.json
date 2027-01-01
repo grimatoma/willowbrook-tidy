@@ -1,0 +1,313 @@
+{
+  "sheet": "hair_styling.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Hair Dryer",
+      "region": [
+        43,
+        24,
+        426,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.415
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Curling Iron",
+      "region": [
+        554,
+        24,
+        427,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.321
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Flat Iron",
+      "region": [
+        1048,
+        33,
+        464,
+        445
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.352
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Paddle Brush",
+      "region": [
+        1571,
+        24,
+        442,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.398
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Barrel Brush",
+      "region": [
+        36,
+        536,
+        439,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.328
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Detangling Comb",
+      "region": [
+        538,
+        536,
+        459,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.316
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Hair Roller",
+      "region": [
+        1048,
+        550,
+        464,
+        436
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.649
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Claw Clip",
+      "region": [
+        1560,
+        575,
+        464,
+        385
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.592
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Mist Bottle",
+      "region": [
+        117,
+        1048,
+        277,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.567
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Diffuser",
+      "region": [
+        547,
+        1048,
+        441,
+        464
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.806
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Salon Shears",
+      "region": [
+        1048,
+        1051,
+        464,
+        457
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.199
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Hand Mirror",
+      "region": [
+        1585,
+        1048,
+        413,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.472
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Padded Headband",
+      "region": [
+        57,
+        1560,
+        398,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.443
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Styling Mousse",
+      "region": [
+        689,
+        1560,
+        157,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.881
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Silk Scrunchie",
+      "region": [
+        1048,
+        1577,
+        464,
+        429
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.77
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Bobby Pins",
+      "region": [
+        1562,
+        1560,
+        459,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.539
+    }
+  ]
+}

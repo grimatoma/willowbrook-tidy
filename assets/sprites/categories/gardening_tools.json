@@ -1,0 +1,313 @@
+{
+  "sheet": "gardening_tools.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Hand Trowel",
+      "region": [
+        39,
+        24,
+        433,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.327
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Pruning Shears",
+      "region": [
+        542,
+        24,
+        451,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.268
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Garden Gloves",
+      "region": [
+        1048,
+        57,
+        464,
+        398
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.674
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Seed Packet",
+      "region": [
+        1618,
+        24,
+        347,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.827
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Bulb Planter",
+      "region": [
+        36,
+        536,
+        439,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.355
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Brass Mister",
+      "region": [
+        625,
+        536,
+        285,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.603
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Hand Rake",
+      "region": [
+        1072,
+        536,
+        416,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.212
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Garden Twine",
+      "region": [
+        1620,
+        536,
+        343,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.675
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Kneeling Pad",
+      "region": [
+        24,
+        1105,
+        464,
+        350
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.595
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Bamboo Stakes",
+      "region": [
+        538,
+        1048,
+        459,
+        464
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.378
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Bonsai Shears",
+      "region": [
+        1064,
+        1048,
+        431,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.432
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Soil Scoop",
+      "region": [
+        1560,
+        1065,
+        464,
+        429
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.44
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Plant Markers",
+      "region": [
+        43,
+        1560,
+        425,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.426
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Garden Fork",
+      "region": [
+        549,
+        1560,
+        438,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.236
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Straw Visor",
+      "region": [
+        1048,
+        1634,
+        464,
+        316
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.706
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Plant Food Tin",
+      "region": [
+        1629,
+        1560,
+        326,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.861
+    }
+  ]
+}

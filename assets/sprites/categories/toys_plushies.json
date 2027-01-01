@@ -1,0 +1,313 @@
+{
+  "sheet": "toys_plushies.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Teddy Bear",
+      "region": [
+        57,
+        24,
+        397,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.659
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Wooden Train",
+      "region": [
+        536,
+        51,
+        464,
+        409
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.708
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Spinning Top",
+      "region": [
+        1094,
+        24,
+        372,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.532
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Rubber Duck",
+      "region": [
+        1574,
+        24,
+        435,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.703
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Stacking Rings",
+      "region": [
+        97,
+        536,
+        317,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.635
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Toy Sailboat",
+      "region": [
+        567,
+        536,
+        402,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.526
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Plush Bunny",
+      "region": [
+        1075,
+        536,
+        409,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.703
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Wooden Yo-Yo",
+      "region": [
+        1571,
+        536,
+        441,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.62
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Toy Rocket",
+      "region": [
+        120,
+        1048,
+        271,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.612
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Jack-in-the-Box",
+      "region": [
+        587,
+        1048,
+        362,
+        464
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.641
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Rocking Horse",
+      "region": [
+        1048,
+        1066,
+        464,
+        428
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.581
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Toy Blocks",
+      "region": [
+        1560,
+        1069,
+        464,
+        421
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.689
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Plush Whale",
+      "region": [
+        24,
+        1654,
+        464,
+        275
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.63
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Pinwheel",
+      "region": [
+        608,
+        1560,
+        320,
+        464
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.408
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Kaleidoscope",
+      "region": [
+        1048,
+        1603,
+        464,
+        377
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.449
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Toy Horn",
+      "region": [
+        1560,
+        1590,
+        464,
+        404
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.403
+    }
+  ]
+}

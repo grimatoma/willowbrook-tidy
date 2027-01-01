@@ -1,0 +1,313 @@
+{
+  "sheet": "gift_ribbons.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Striped Gift Box",
+      "region": [
+        38,
+        24,
+        436,
+        464
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.756
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "Polka-Dot Parcel",
+      "region": [
+        536,
+        69,
+        464,
+        374
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.68
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Twine Spool",
+      "region": [
+        1111,
+        24,
+        337,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.658
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Satin Bow",
+      "region": [
+        1565,
+        24,
+        453,
+        464
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.579
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Paper Gift Bag",
+      "region": [
+        92,
+        536,
+        328,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.737
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Wax Seal Stamp",
+      "region": [
+        585,
+        536,
+        366,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.376
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Gift Tag",
+      "region": [
+        1048,
+        536,
+        464,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.428
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Silk Ribbon Spool",
+      "region": [
+        1560,
+        536,
+        464,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.693
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Heart Gift Box",
+      "region": [
+        26,
+        1048,
+        459,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.788
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Wrapping Roll",
+      "region": [
+        543,
+        1048,
+        450,
+        464
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.418
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Sealed Envelope",
+      "region": [
+        1048,
+        1077,
+        464,
+        405
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.659
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Tissue Paper",
+      "region": [
+        1560,
+        1082,
+        464,
+        395
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.622
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Gift Bells",
+      "region": [
+        44,
+        1560,
+        424,
+        464
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.648
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Star Stickers",
+      "region": [
+        536,
+        1577,
+        464,
+        430
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.594
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Washi Tape",
+      "region": [
+        1048,
+        1600,
+        464,
+        384
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.713
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Lace Ribbon",
+      "region": [
+        1623,
+        1560,
+        338,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.873
+    }
+  ]
+}

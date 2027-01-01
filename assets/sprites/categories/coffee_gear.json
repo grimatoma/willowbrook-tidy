@@ -1,0 +1,313 @@
+{
+  "sheet": "coffee_gear.png",
+  "width": 2048,
+  "height": 2048,
+  "cell_size": 512,
+  "item_count": 16,
+  "items": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "name": "Portafilter",
+      "region": [
+        24,
+        99,
+        464,
+        313
+      ],
+      "cell_region": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.425
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "name": "French Press",
+      "region": [
+        598,
+        24,
+        340,
+        464
+      ],
+      "cell_region": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.676
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "name": "Moka Pot",
+      "region": [
+        1078,
+        24,
+        404,
+        464
+      ],
+      "cell_region": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.571
+    },
+    {
+      "index": 3,
+      "row": 0,
+      "col": 3,
+      "name": "Pour-Over Kettle",
+      "region": [
+        1560,
+        91,
+        464,
+        330
+      ],
+      "cell_region": [
+        1536,
+        0,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.51
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 0,
+      "name": "Hand Grinder",
+      "region": [
+        79,
+        536,
+        353,
+        464
+      ],
+      "cell_region": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.547
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 1,
+      "name": "Milk Pitcher",
+      "region": [
+        537,
+        536,
+        461,
+        464
+      ],
+      "cell_region": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.784
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 2,
+      "name": "Takeaway Cup",
+      "region": [
+        1124,
+        536,
+        312,
+        464
+      ],
+      "cell_region": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.782
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 3,
+      "name": "Coffee Bean Bag",
+      "region": [
+        1634,
+        536,
+        315,
+        464
+      ],
+      "cell_region": [
+        1536,
+        512,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.857
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 0,
+      "name": "Espresso Tamper",
+      "region": [
+        114,
+        1048,
+        283,
+        464
+      ],
+      "cell_region": [
+        0,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.673
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 1,
+      "name": "Dripper Cone",
+      "region": [
+        536,
+        1069,
+        464,
+        421
+      ],
+      "cell_region": [
+        512,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.705
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 2,
+      "name": "Coffee Canister",
+      "region": [
+        1075,
+        1048,
+        409,
+        464
+      ],
+      "cell_region": [
+        1024,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.756
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 3,
+      "name": "Iced Latte",
+      "region": [
+        1663,
+        1048,
+        257,
+        464
+      ],
+      "cell_region": [
+        1536,
+        1024,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.744
+    },
+    {
+      "index": 12,
+      "row": 3,
+      "col": 0,
+      "name": "Espresso Cup",
+      "region": [
+        24,
+        1602,
+        464,
+        380
+      ],
+      "cell_region": [
+        0,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.722
+    },
+    {
+      "index": 13,
+      "row": 3,
+      "col": 1,
+      "name": "Coffee Scoop",
+      "region": [
+        536,
+        1628,
+        464,
+        328
+      ],
+      "cell_region": [
+        512,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.309
+    },
+    {
+      "index": 14,
+      "row": 3,
+      "col": 2,
+      "name": "Coffee Filters",
+      "region": [
+        1048,
+        1612,
+        464,
+        360
+      ],
+      "cell_region": [
+        1024,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.665
+    },
+    {
+      "index": 15,
+      "row": 3,
+      "col": 3,
+      "name": "Glass Carafe",
+      "region": [
+        1560,
+        1564,
+        464,
+        456
+      ],
+      "cell_region": [
+        1536,
+        1536,
+        512,
+        512
+      ],
+      "opaque_ratio": 0.755
+    }
+  ]
+}
