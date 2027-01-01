@@ -514,13 +514,13 @@ export class DioramaRenderer {
     const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad * 0.5) * aspect);
 
-    // Distance needed so the diorama fits snugly inside the portrait width
-    const fitWidthDist = (bp.dioramaWorldSize.x * 0.86) / (2 * Math.tan(hFovRad * 0.5));
-    const fitHeightDist = (bp.dioramaWorldSize.y * 1.05) / (2 * Math.tan(vFovRad * 0.5));
-    this.baseCamDistance = Math.max(fitWidthDist, fitHeightDist * 0.72);
+    // Fit cleanly between Top Missions & Bottom Bank across phones, iPads (portrait & landscape), and desktop
+    const fitWidthDist = (bp.dioramaWorldSize.x * 0.88) / (2 * Math.tan(hFovRad * 0.5));
+    const fitHeightDist = (bp.dioramaWorldSize.y * 1.24) / (2 * Math.tan(vFovRad * 0.5));
+    this.baseCamDistance = Math.max(fitWidthDist, fitHeightDist);
 
     this.panX = 0;
-    this.panY = -bp.dioramaWorldSize.y * 0.03;
+    this.panY = -bp.dioramaWorldSize.y * 0.02;
     this.targetPanX = this.panX;
     this.targetPanY = this.panY;
     this.zoom = 1.0;
@@ -699,7 +699,9 @@ export class DioramaRenderer {
             this.targetOrbitYawDeg = THREE.MathUtils.clamp(this.targetOrbitYawDeg - dx * 0.16, -28, 28);
             this.targetTiltDeg = THREE.MathUtils.clamp(this.targetTiltDeg + dy * 0.16, 0, 42);
           } else {
-            const worldPerPx = (this.baseCamDistance / Math.max(0.5, this.zoom)) * 0.00066;
+            const dist = this.baseCamDistance / Math.max(0.5, this.zoom);
+            const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
+            const worldPerPx = (2 * dist * Math.tan(vFovRad * 0.5)) / Math.max(200, this.container.clientHeight);
             const yawRad = THREE.MathUtils.degToRad(this.orbitYawDeg);
             const wx = -dx * worldPerPx;
             const wy = dy * worldPerPx;

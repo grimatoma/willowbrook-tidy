@@ -114,11 +114,15 @@ export class AppController {
     const screen = document.createElement("div");
     screen.className = "town-map-screen";
 
+    const stage = document.createElement("div");
+    stage.className = "town-map-stage";
+
     const bgImg = document.createElement("img");
     bgImg.className = "town-map-bg";
     bgImg.src = "./assets/dioramas/town_map.webp";
     bgImg.alt = "Willowbrook Town Map";
-    screen.appendChild(bgImg);
+    stage.appendChild(bgImg);
+    screen.appendChild(stage);
 
     const header = document.createElement("div");
     header.className = "sb-card town-header";
@@ -165,7 +169,7 @@ export class AppController {
         this.openGameplay(idx, -1, false);
       });
       pin.appendChild(btn);
-      screen.appendChild(pin);
+      stage.appendChild(pin);
     });
 
     const footer = document.createElement("div");
