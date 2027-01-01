@@ -203,9 +203,9 @@ function makeZone(
 }
 
 export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
-  const s1Size: Vec2 = { x: 1380, y: 1380 };
-  const s2Size: Vec2 = { x: 1680, y: 1260 };
-  const s3Size: Vec2 = { x: 2100, y: 1180 };
+  const s1Size: Vec2 = { x: 2200, y: 2200 };
+  const s2Size: Vec2 = { x: 2650, y: 1988 };
+  const s3Size: Vec2 = { x: 3200, y: 1800 };
 
   return [
     {
@@ -220,39 +220,39 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       dioramaWorldSize: s1Size,
       mapPinNormalized: { x: 0.28, y: 0.57 },
       categoryIds: ["hair_styling", "nail_care", "makeup_vanity", "potted_plants", "tea_cups"],
-      targetItemCount: 46,
+      targetItemCount: 52,
       initialActiveMissions: 2,
       maxActiveMissions: 3,
-      parTimeSeconds: 150,
+      parTimeSeconds: 165,
       minBuriedRatio: 0.24,
       maxSolverPeakBank: 4,
       minSolverPeakBank: 0,
-      clutterScale: 0.215,
-      clusterCount: 8,
+      clutterScale: 0.34,
+      clusterCount: 9,
       zones: [
         makeZone(
           "courtyard_main",
-          [[0.34, 0.59], [0.64, 0.46], [0.80, 0.56], [0.50, 0.70]],
-          s1Size, 0, 2.8,
+          [[0.31, 0.59], [0.64, 0.44], [0.84, 0.56], [0.50, 0.74]],
+          s1Size, 0, 3.0,
           { potted_plants: 1.6, tea_cups: 1.4, hair_styling: 1.2 }
         ),
         makeZone(
           "courtyard_left",
-          [[0.23, 0.55], [0.32, 0.52], [0.43, 0.61], [0.33, 0.65]],
-          s1Size, 0, 1.1,
+          [[0.18, 0.55], [0.32, 0.50], [0.46, 0.62], [0.32, 0.69]],
+          s1Size, 0, 1.4,
           { potted_plants: 2.0, tea_cups: 1.3 }
         ),
         makeZone(
           "salon_porch",
-          [[0.36, 0.52], [0.56, 0.43], [0.60, 0.46], [0.40, 0.56]],
-          s1Size, 1, 1.5,
+          [[0.34, 0.53], [0.58, 0.41], [0.62, 0.46], [0.39, 0.58]],
+          s1Size, 1, 1.6,
           { hair_styling: 2.5, nail_care: 2.4, makeup_vanity: 2.2 }
         ),
       ],
       introDialogue: [
         { speaker: "Mayor Fern", text: "Pip! Last night's autumn gust blew straight through Willowbrook right before the festival!" },
         { speaker: "Mina", text: "My entire salon burst onto the courtyard—hair dryers, nail polishes, teacups, all tangled in piles!" },
-        { speaker: "Mina", text: "Match items to my category boxes up top. Tap any box for a peek guide, or park top blockers in your 5-slot Golf-Par Bank!" },
+        { speaker: "Mina", text: "Drag to pan, pinch to zoom, and match items to my category boxes up top. Park top blockers in your 5-slot Golf-Par Bank!" },
       ],
       midpointToast: 'Mina: "Ooh, I can finally see my cobblestone tiles again!"',
       outroDialogue: [
@@ -275,44 +275,44 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
         "baked_goods", "baking_tools", "coffee_gear", "fresh_fruit",
         "gift_ribbons", "picnic_linens", "potted_plants",
       ],
-      targetItemCount: 74,
+      targetItemCount: 80,
       initialActiveMissions: 3,
       maxActiveMissions: 3,
-      parTimeSeconds: 240,
-      minBuriedRatio: 0.3,
+      parTimeSeconds: 250,
+      minBuriedRatio: 0.28,
       maxSolverPeakBank: 5,
       minSolverPeakBank: 1,
-      clutterScale: 0.195,
-      clusterCount: 12,
+      clutterScale: 0.31,
+      clusterCount: 13,
       zones: [
         makeZone(
           "terrace_left",
-          [[0.20, 0.55], [0.35, 0.49], [0.47, 0.61], [0.33, 0.69]],
-          s2Size, 0, 1.8,
+          [[0.16, 0.56], [0.35, 0.48], [0.49, 0.62], [0.32, 0.72]],
+          s2Size, 0, 2.0,
           { coffee_gear: 2.2, baked_goods: 1.8, picnic_linens: 1.5 }
         ),
         makeZone(
           "terrace_center",
-          [[0.36, 0.62], [0.56, 0.53], [0.69, 0.64], [0.50, 0.79]],
-          s2Size, 0, 2.5,
+          [[0.34, 0.62], [0.57, 0.51], [0.72, 0.64], [0.50, 0.82]],
+          s2Size, 0, 2.8,
           { baked_goods: 2.0, fresh_fruit: 1.8, gift_ribbons: 1.8 }
         ),
         makeZone(
           "terrace_right",
-          [[0.55, 0.54], [0.69, 0.47], [0.81, 0.58], [0.67, 0.67]],
-          s2Size, 0, 1.8,
+          [[0.54, 0.54], [0.70, 0.45], [0.85, 0.58], [0.68, 0.70]],
+          s2Size, 0, 2.0,
           { potted_plants: 2.0, picnic_linens: 1.8, baking_tools: 1.6 }
         ),
         makeZone(
           "counter_ledge",
-          [[0.30, 0.46], [0.42, 0.52], [0.45, 0.50], [0.33, 0.44]],
-          s2Size, 1, 1.0,
+          [[0.29, 0.46], [0.43, 0.53], [0.46, 0.50], [0.32, 0.43]],
+          s2Size, 1, 1.1,
           { baking_tools: 2.6, coffee_gear: 2.4, baked_goods: 2.0 }
         ),
       ],
       introDialogue: [
         { speaker: "Bram", text: "Oh, Pip, thank goodness! The wind knocked over every pastry tray and coffee crate on the terrace!" },
-        { speaker: "Bram", text: "Pan wide or tilt the 3D diorama in Tune if you want a closer angle—watch your Golf-Par Bank score as you dig!" },
+        { speaker: "Bram", text: "Pan across the whole terrace or pinch to zoom in on tight stacks—watch your Golf-Par Bank score as you dig!" },
       ],
       midpointToast: 'Bram: "That\'s the rhythm! Half the terrace is already gleaming!"',
       outroDialogue: [
@@ -335,44 +335,44 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
         "art_stationery", "toys_plushies", "gardening_tools", "hats_accessories",
         "musical_instruments", "lanterns_lighting", "books_scrolls", "baked_goods",
       ],
-      targetItemCount: 104,
+      targetItemCount: 112,
       initialActiveMissions: 3,
       maxActiveMissions: 3,
-      parTimeSeconds: 330,
-      minBuriedRatio: 0.34,
+      parTimeSeconds: 340,
+      minBuriedRatio: 0.32,
       maxSolverPeakBank: 5,
       minSolverPeakBank: 1,
-      clutterScale: 0.185,
-      clusterCount: 16,
+      clutterScale: 0.29,
+      clusterCount: 18,
       zones: [
         makeZone(
           "plaza_south_main",
-          [[0.22, 0.59], [0.50, 0.44], [0.79, 0.59], [0.50, 0.83]],
-          s3Size, 0, 3.6,
+          [[0.18, 0.59], [0.50, 0.43], [0.82, 0.59], [0.50, 0.87]],
+          s3Size, 0, 4.0,
           { toys_plushies: 1.7, musical_instruments: 1.7, hats_accessories: 1.6, lanterns_lighting: 1.6 }
         ),
         makeZone(
           "plaza_west_stalls",
-          [[0.23, 0.55], [0.44, 0.42], [0.51, 0.46], [0.33, 0.60]],
-          s3Size, 0, 1.8,
+          [[0.21, 0.55], [0.45, 0.41], [0.52, 0.46], [0.32, 0.62]],
+          s3Size, 0, 2.0,
           { art_stationery: 2.3, books_scrolls: 2.2, gardening_tools: 2.0 }
         ),
         makeZone(
           "plaza_east_stall",
-          [[0.61, 0.45], [0.69, 0.42], [0.80, 0.55], [0.71, 0.60]],
-          s3Size, 0, 1.6,
+          [[0.60, 0.44], [0.70, 0.41], [0.82, 0.56], [0.71, 0.62]],
+          s3Size, 0, 1.8,
           { baked_goods: 2.4, lanterns_lighting: 2.0, hats_accessories: 1.8 }
         ),
         makeZone(
           "west_counter",
-          [[0.22, 0.46], [0.29, 0.41], [0.31, 0.44], [0.24, 0.49]],
-          s3Size, 1, 0.8,
+          [[0.21, 0.46], [0.30, 0.41], [0.32, 0.44], [0.23, 0.50]],
+          s3Size, 1, 0.9,
           { gardening_tools: 2.5, art_stationery: 2.0 }
         ),
         makeZone(
           "east_counter",
-          [[0.70, 0.42], [0.77, 0.48], [0.75, 0.50], [0.68, 0.44]],
-          s3Size, 1, 0.8,
+          [[0.69, 0.42], [0.78, 0.48], [0.76, 0.51], [0.67, 0.45]],
+          s3Size, 1, 0.9,
           { baked_goods: 2.5, books_scrolls: 2.0 }
         ),
       ],

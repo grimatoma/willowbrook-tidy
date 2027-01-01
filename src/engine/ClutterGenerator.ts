@@ -161,7 +161,8 @@ function generateCandidate(
 
   rng.shuffle(missionQueue);
 
-  // 3. Organic clutter clusters across diorama PlacementZones
+  // 3. Organic clutter clusters scaled proportionally to the expanded diorama world size
+  const worldScale = blueprint.dioramaWorldSize.x / 1400;
   const zones = blueprint.zones;
   const clusters: Cluster[] = [];
   const clusterTotal = Math.max(zones.length * 2, blueprint.clusterCount);
@@ -171,7 +172,7 @@ function generateCandidate(
       zone: z,
       center: randomPointInPolygon(z.polygon, rng),
       count: 0,
-      radius: rng.range(115, 210),
+      radius: rng.range(125, 225) * worldScale,
     });
   }
 
@@ -221,7 +222,9 @@ function generateCandidate(
         const d = Math.hypot(dx, dy);
         if (d < minD) minD = d;
       }
-      const score = minD < 46 ? minD : 46 + (75 - Math.abs(minD - 52)) * 0.2;
+      const sweetDist = 52 * worldScale;
+      const minTarget = 46 * worldScale;
+      const score = minD < minTarget ? minD : minTarget + (75 * worldScale - Math.abs(minD - sweetDist)) * 0.2;
       if (score > bestScore) {
         bestScore = score;
         bestPos = cand;

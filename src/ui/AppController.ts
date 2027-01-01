@@ -269,10 +269,38 @@ export class AppController {
     this.topHudEl.append(navBar, this.missionRowEl, this.toastHostEl);
     screen.appendChild(this.topHudEl);
 
-    const hintChip = document.createElement("div");
-    hintChip.className = "hint-chip";
-    hintChip.textContent = "Drag: Pan • Pinch/Scroll: Zoom • Right-Drag: 3D Tilt";
-    screen.appendChild(hintChip);
+    const camControls = document.createElement("div");
+    camControls.className = "cam-controls";
+
+    const zoomInBtn = document.createElement("button");
+    zoomInBtn.className = "cam-btn";
+    zoomInBtn.title = "Zoom In";
+    zoomInBtn.textContent = "+";
+    zoomInBtn.addEventListener("click", () => {
+      this.sfx.playUiTap();
+      this.renderer?.zoomBy(1.25);
+    });
+
+    const zoomOutBtn = document.createElement("button");
+    zoomOutBtn.className = "cam-btn";
+    zoomOutBtn.title = "Zoom Out";
+    zoomOutBtn.textContent = "−";
+    zoomOutBtn.addEventListener("click", () => {
+      this.sfx.playUiTap();
+      this.renderer?.zoomBy(0.8);
+    });
+
+    const resetViewBtn = document.createElement("button");
+    resetViewBtn.className = "cam-btn";
+    resetViewBtn.title = "Reset Camera";
+    resetViewBtn.textContent = "⌖";
+    resetViewBtn.addEventListener("click", () => {
+      this.sfx.playUiTap();
+      this.renderer?.resetCameraView();
+    });
+
+    camControls.append(zoomInBtn, zoomOutBtn, resetViewBtn);
+    screen.appendChild(camControls);
 
     // Bottom Golf-Par Bank HUD
     this.bottomHudEl = document.createElement("div");

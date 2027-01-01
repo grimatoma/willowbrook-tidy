@@ -178,6 +178,16 @@ export class DioramaRenderer {
     this.targetOrbitYawDeg = Math.min(28, Math.max(-28, deg));
   }
 
+  zoomBy(factor: number): void {
+    this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * factor, 0.45, 3.2);
+    this.clampPan();
+  }
+
+  resetCameraView(): void {
+    if (!this.blueprint) return;
+    this.configureCameraForDiorama(this.blueprint, true);
+  }
+
   setDebugOverlay(enabled: boolean): void {
     this.showDebug = enabled;
     this.debugZonesGroup.visible = enabled;
@@ -280,7 +290,7 @@ export class DioramaRenderer {
     this.victoryMode = true;
     this.targetPanX = 0;
     this.targetPanY = 0;
-    this.targetZoom = 0.88;
+    this.targetZoom = 0.56;
     this.targetTiltDeg = Math.max(this.targetTiltDeg, 26);
     this.spawnVictorySparkles(this.blueprint);
   }
@@ -507,25 +517,52 @@ export class DioramaRenderer {
     }
   }
 
-  private configureCameraForDiorama(bp: SceneBlueprint): void {
+  private configureCameraForDiorama(bp: SceneBlueprint, smooth = false): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     const aspect = w / h;
     const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad * 0.5) * aspect);
 
-    // Fit cleanly between Top Missions & Bottom Bank across phones, iPads (portrait & landscape), and desktop
-    const fitWidthDist = (bp.dioramaWorldSize.x * 0.88) / (2 * Math.tan(hFovRad * 0.5));
-    const fitHeightDist = (bp.dioramaWorldSize.y * 1.24) / (2 * Math.tan(vFovRad * 0.5));
-    this.baseCamDistance = Math.max(fitWidthDist, fitHeightDist);
+    // Compute exact bounding box of the playable clutter zones so the camera frames the
+    // ACTUAL mess BIG and readable right away (with smooth pan & zoom out to see full island!).
+    let zMinX = Infinity, zMaxX = -Infinity, zMinY = Infinity, zMaxY = -Infinity;
+    for (const z of bp.zones) {
+      for (const p of z.polygon) {
+        if (p.x < zMinX) zMinX = p.x;
+        if (p.x > zMaxX) zMaxX = p.x;
+        if (-p.y < zMinY) zMinY = -p.y;
+        if (-p.y > zMaxY) zMaxY = -p.y;
+      }
+    }
+    const zoneW = Math.max(400, (zMaxX - zMinX) * 1.15);
+    const zoneH = Math.max(400, (zMaxY - zMinY) * 1.55);
+    const centerX = isFinite(zMinX) ? (zMinX + zMaxX) * 0.5 : 0;
+    const centerY = isFinite(zMinY) ? (zMinY + zMaxY) * 0.5 : 0;
 
-    this.panX = 0;
-    this.panY = -bp.dioramaWorldSize.y * 0.02;
-    this.targetPanX = this.panX;
-    this.targetPanY = this.panY;
-    this.zoom = 1.0;
-    this.targetZoom = 1.0;
-    this.updateCameraTransform();
+    const fitZoneWidth = zoneW / (2 * Math.tan(hFovRad * 0.5));
+    const fitZoneHeight = zoneH / (2 * Math.tan(vFovRad * 0.5));
+    // Start comfortably close into the clutter play area (users can zoom out to 0.45x or zoom in to 3.2x!)
+    this.baseCamDistance = Math.min(
+      Math.max(fitZoneWidth, fitZoneHeight),
+      Math.max(
+        (bp.dioramaWorldSize.x * 0.72) / (2 * Math.tan(hFovRad * 0.5)),
+        (bp.dioramaWorldSize.y * 0.92) / (2 * Math.tan(vFovRad * 0.5))
+      )
+    );
+
+    this.targetPanX = centerX;
+    this.targetPanY = centerY;
+    this.targetZoom = 1.15;
+    this.targetOrbitYawDeg = 0;
+
+    if (!smooth) {
+      this.panX = this.targetPanX;
+      this.panY = this.targetPanY;
+      this.zoom = this.targetZoom;
+      this.orbitYawDeg = 0;
+      this.updateCameraTransform();
+    }
   }
 
   private updateCameraTransform(): void {
@@ -547,8 +584,8 @@ export class DioramaRenderer {
 
   private clampPan(): void {
     if (!this.blueprint) return;
-    const maxX = this.blueprint.dioramaWorldSize.x * 0.36;
-    const maxY = this.blueprint.dioramaWorldSize.y * 0.34;
+    const maxX = this.blueprint.dioramaWorldSize.x * 0.48;
+    const maxY = this.blueprint.dioramaWorldSize.y * 0.46;
     this.targetPanX = THREE.MathUtils.clamp(this.targetPanX, -maxX, maxX);
     this.targetPanY = THREE.MathUtils.clamp(this.targetPanY, -maxY, maxY);
   }
@@ -716,8 +753,8 @@ export class DioramaRenderer {
         const dist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
         this.targetZoom = THREE.MathUtils.clamp(
           this.pinchStartZoom * (dist / this.pinchStartDist),
-          0.6,
-          2.6
+          0.45,
+          3.2
         );
       }
     });
@@ -742,8 +779,8 @@ export class DioramaRenderer {
       (e) => {
         if (!this.inputEnabled) return;
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-        this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * factor, 0.6, 2.6);
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * factor, 0.45, 3.2);
       },
       { passive: false }
     );
