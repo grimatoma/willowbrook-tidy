@@ -69,6 +69,8 @@ export class AppController {
   private bankMetaEl!: HTMLSpanElement;
   private golfPillEl!: HTMLSpanElement;
   private bankScrollEl!: HTMLDivElement;
+  private scrollTrackEl!: HTMLDivElement;
+  private scrollThumbEl!: HTMLDivElement;
   private modalHostEl!: HTMLDivElement;
   private victoryHostEl!: HTMLDivElement;
   private missionCardEls: HTMLElement[] = [];
@@ -327,6 +329,14 @@ export class AppController {
     this.bankScrollEl.className = "bank-scroll";
 
     bankPanel.append(bankHeader, this.bankScrollEl);
+
+    // Horizontal scroll panorama indicator above the Bank
+    this.scrollTrackEl = document.createElement("div");
+    this.scrollTrackEl.className = "pan-indicator";
+    this.scrollTrackEl.innerHTML = `<span class="pan-arrow">◀</span><div class="pan-track"><div class="pan-thumb"></div></div><span class="pan-arrow">▶</span>`;
+    this.scrollThumbEl = this.scrollTrackEl.querySelector(".pan-thumb") as HTMLDivElement;
+    this.bottomHudEl.appendChild(this.scrollTrackEl);
+
     this.bottomHudEl.appendChild(bankPanel);
     screen.appendChild(this.bottomHudEl);
 
@@ -344,6 +354,9 @@ export class AppController {
       onItemBlocked: () => {
         this.sfx.playBlocked();
         this.sfx.vibrate(18);
+      },
+      onScrollChanged: (normCenter, visibleRatio) => {
+        this.updatePanIndicator(normCenter, visibleRatio);
       },
     });
 
@@ -395,7 +408,6 @@ export class AppController {
       this.currentLevel,
       this.categories,
       settings.occlusionThreshold,
-      settings.tiltAngleDeg,
       settings.debugOverlay
     );
 
@@ -623,6 +635,19 @@ export class AppController {
     }
   }
 
+  private updatePanIndicator(normCenter: number, visibleRatio: number): void {
+    if (!this.scrollTrackEl || !this.scrollThumbEl) return;
+    if (visibleRatio >= 0.97) {
+      this.scrollTrackEl.style.opacity = "0";
+      return;
+    }
+    this.scrollTrackEl.style.opacity = "1";
+    const widthPct = Math.max(18, Math.min(92, visibleRatio * 100));
+    const leftPct = normCenter * (100 - widthPct);
+    this.scrollThumbEl.style.width = `${widthPct}%`;
+    this.scrollThumbEl.style.left = `${leftPct}%`;
+  }
+
   private updateProgressHud(): void {
     this.navProgressEl.textContent = `${this.missions.totalItemsCollected} / ${this.missions.totalItemsTarget} Cleared`;
   }
@@ -729,7 +754,7 @@ export class AppController {
 
     const title = document.createElement("h2");
     title.className = "modal-title";
-    title.textContent = "⚙ Gameplay & 3D Occlusion Tuner";
+    title.textContent = "⚙ Gameplay & Occlusion Tuner";
     card.appendChild(title);
 
     // 1. Live Opaque-Pixel Occlusion % Slider (starts at 30%)
@@ -759,37 +784,11 @@ export class AppController {
     const occNote = document.createElement("div");
     occNote.className = "tinker-note";
     occNote.textContent =
-      "Measured strictly on non-transparent object pixels (never sprite bounding squares). Lower = stricter stacking; 100% = grab any visible pixel.";
+      "Measured strictly on non-transparent object pixels (zero parallax, zero sprite-square approximation). Lower = stricter stacking; 100% = grab any visible pixel.";
     occGroup.append(occLbl, occSlider, occNote);
     card.appendChild(occGroup);
 
-    // 2. Live 3D Diorama Tilt Slider
-    const tiltGroup = document.createElement("div");
-    tiltGroup.className = "tinker-group";
-    const tiltValSpan = document.createElement("span");
-    tiltValSpan.textContent = `${Math.round(s.tiltAngleDeg)}°`;
-    const tiltLbl = document.createElement("div");
-    tiltLbl.className = "tinker-label";
-    tiltLbl.innerHTML = `<span>3D Diorama Camera Tilt</span>`;
-    tiltLbl.appendChild(tiltValSpan);
-
-    const tiltSlider = document.createElement("input");
-    tiltSlider.type = "range";
-    tiltSlider.className = "tinker-range";
-    tiltSlider.min = "0";
-    tiltSlider.max = "42";
-    tiltSlider.step = "2";
-    tiltSlider.value = String(Math.round(s.tiltAngleDeg));
-    tiltSlider.addEventListener("input", () => {
-      const deg = Number(tiltSlider.value);
-      tiltValSpan.textContent = `${deg}°`;
-      this.save.updateSetting("tiltAngleDeg", deg);
-      this.renderer?.setTiltAngle(deg);
-    });
-    tiltGroup.append(tiltLbl, tiltSlider);
-    card.appendChild(tiltGroup);
-
-    // 3. Toggles
+    // 2. Toggles
     const makeToggle = (label: string, checked: boolean, onChange: (v: boolean) => void) => {
       const row = document.createElement("label");
       row.className = "tinker-toggle";

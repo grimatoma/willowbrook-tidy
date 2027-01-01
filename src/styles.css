@@ -456,7 +456,49 @@ body {
   left: 50%;
   transform: translateX(-50%);
   width: min(96vw, 960px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vmin, 10px);
   z-index: 10;
+}
+
+.pan-indicator {
+  align-self: center;
+  width: min(64%, 360px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 247, 235, 0.88);
+  border: 2px solid rgba(92, 58, 33, 0.5);
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.pan-arrow {
+  font-size: clamp(10px, 2vmin, 16px);
+  color: var(--brown-soft);
+  line-height: 1;
+}
+
+.pan-track {
+  position: relative;
+  flex: 1;
+  height: clamp(6px, 1.3vmin, 10px);
+  background: #e7d5bc;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.pan-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25%;
+  width: 35%;
+  background: var(--coral);
+  border-radius: 99px;
 }
 
 .bank-panel {

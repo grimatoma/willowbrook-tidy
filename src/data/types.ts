@@ -174,7 +174,6 @@ export interface SceneRecord {
 
 export interface SaveSettings {
   occlusionThreshold: number;
-  tiltAngleDeg: number;
   showTimer: boolean;
   sfxEnabled: boolean;
   debugOverlay: boolean;

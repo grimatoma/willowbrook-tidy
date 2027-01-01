@@ -4,7 +4,6 @@ const STORAGE_KEY = "willowbrook_tidy_save_v1";
 
 const DEFAULT_SETTINGS: SaveSettings = {
   occlusionThreshold: 0.3,
-  tiltAngleDeg: 22,
   showTimer: true,
   sfxEnabled: true,
   debugOverlay: false,
