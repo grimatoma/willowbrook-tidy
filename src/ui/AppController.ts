@@ -6,7 +6,9 @@ import {
   buildSceneBlueprints,
   formatGolfScore,
   formatTime,
+  getCacheBustQuery,
   getGolfTierName,
+  getVersionTag,
   loadCategoryCatalog,
   PAR_BANK_SLOTS,
 } from "../data/catalog";
@@ -89,9 +91,10 @@ export class AppController {
       </div>
     `;
 
+    const q = getCacheBustQuery();
     this.scenes = buildSceneBlueprints("./assets");
     this.categories = await loadCategoryCatalog(async (catId) => {
-      const res = await fetch(`./assets/sprites/categories/${catId}.json`);
+      const res = await fetch(`./assets/sprites/categories/${catId}.json${q}`);
       if (!res.ok) throw new Error(`Failed to load ${catId}.json`);
       return (await res.json()) as RawCategoryManifest;
     }, "./assets");
@@ -119,7 +122,7 @@ export class AppController {
 
     const bgImg = document.createElement("img");
     bgImg.className = "town-map-bg";
-    bgImg.src = "./assets/dioramas/town_map.webp";
+    bgImg.src = `./assets/dioramas/town_map.webp${getCacheBustQuery()}`;
     bgImg.alt = "Willowbrook Town Map";
     stage.appendChild(bgImg);
     screen.appendChild(stage);
@@ -127,7 +130,10 @@ export class AppController {
     const header = document.createElement("div");
     header.className = "sb-card town-header";
     header.innerHTML = `
-      <h1>WILLOWBROOK TIDY</h1>
+      <div class="town-title-row">
+        <h1>WILLOWBROOK TIDY</h1>
+        <span class="version-badge">${getVersionTag()}</span>
+      </div>
       <div class="subtitle">2.5D Cozy Town Cleanup • ${clearedCount} / ${this.scenes.length} Blocks Restored</div>
     `;
     screen.appendChild(header);

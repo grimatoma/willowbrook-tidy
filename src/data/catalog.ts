@@ -202,7 +202,19 @@ function makeZone(
   return { zoneId, polygon, elevationLayer, weight, categoryAffinities };
 }
 
+export function getVersionTag(): string {
+  const ver = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.4.0";
+  const bid = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
+  return `v${ver} (${bid})`;
+}
+
+export function getCacheBustQuery(): string {
+  const bid = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
+  return `?v=${encodeURIComponent(bid)}`;
+}
+
 export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
+  const q = getCacheBustQuery();
   const s1Size: Vec2 = { x: 2200, y: 2200 };
   const s2Size: Vec2 = { x: 2650, y: 1988 };
   const s3Size: Vec2 = { x: 3200, y: 1800 };
@@ -215,7 +227,7 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       subtitle: "Chapter 1 • Courtyard Cleanup",
       shopkeeperName: "Mina",
       defaultSeed: 1042,
-      dioramaUrl: `${assetBase}/dioramas/scene1_parlor.webp`,
+      dioramaUrl: `${assetBase}/dioramas/scene1_parlor.webp${q}`,
       dioramaEdgeColor: "#fbf0da",
       dioramaWorldSize: s1Size,
       mapPinNormalized: { x: 0.28, y: 0.57 },
@@ -267,7 +279,7 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       subtitle: "Chapter 2 • Café Terrace Chaos",
       shopkeeperName: "Bram",
       defaultSeed: 2088,
-      dioramaUrl: `${assetBase}/dioramas/scene2_bakery.webp`,
+      dioramaUrl: `${assetBase}/dioramas/scene2_bakery.webp${q}`,
       dioramaEdgeColor: "#fcf5e2",
       dioramaWorldSize: s2Size,
       mapPinNormalized: { x: 0.72, y: 0.48 },
@@ -327,7 +339,7 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       subtitle: "Chapter 3 • Festival Plaza Finale",
       shopkeeperName: "Mayor Fern",
       defaultSeed: 3133,
-      dioramaUrl: `${assetBase}/dioramas/scene3_square.webp`,
+      dioramaUrl: `${assetBase}/dioramas/scene3_square.webp${q}`,
       dioramaEdgeColor: "#fbe1bc",
       dioramaWorldSize: s3Size,
       mapPinNormalized: { x: 0.50, y: 0.29 },
@@ -394,10 +406,11 @@ export async function loadCategoryCatalog(
   assetBase = "./assets"
 ): Promise<Map<string, CategoryDef>> {
   const map = new Map<string, CategoryDef>();
+  const q = getCacheBustQuery();
   await Promise.all(
     CATEGORY_METAS.map(async (meta) => {
       const manifest = await loadJson(meta.id);
-      const sheetUrl = `${assetBase}/sprites/categories/${manifest.sheet}`;
+      const sheetUrl = `${assetBase}/sprites/categories/${manifest.sheet}${q}`;
       const items: ItemDef[] = manifest.items.map((raw) => {
         const [, , rw, rh] = raw.region;
         return {
