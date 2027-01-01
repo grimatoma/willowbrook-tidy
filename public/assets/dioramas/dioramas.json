@@ -1,0 +1,26 @@
+{
+  "scene1_parlor": {
+    "file": "scene1_parlor.webp",
+    "width": 1024,
+    "height": 1024,
+    "edgeColor": "#fbf0da"
+  },
+  "scene2_bakery": {
+    "file": "scene2_bakery.webp",
+    "width": 1152,
+    "height": 864,
+    "edgeColor": "#fcf5e2"
+  },
+  "scene3_square": {
+    "file": "scene3_square.webp",
+    "width": 1344,
+    "height": 756,
+    "edgeColor": "#fbe1bc"
+  },
+  "town_map": {
+    "file": "town_map.webp",
+    "width": 756,
+    "height": 1344,
+    "edgeColor": "#f4c0a8"
+  }
+}

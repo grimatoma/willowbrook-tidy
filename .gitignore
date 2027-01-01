@@ -1,9 +1,6 @@
-# Godot 4 cache & build artifacts
-.godot/
-build/
-*.translation
-
-# Python & OS clutter
+node_modules/
+dist/
+.vite/
 __pycache__/
 *.pyc
 .DS_Store

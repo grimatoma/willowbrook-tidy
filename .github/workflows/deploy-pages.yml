@@ -1,4 +1,4 @@
-name: Build & Deploy Godot Web Demo to GitHub Pages
+name: Build & Deploy Three.js Web App to GitHub Pages
 
 on:
   push:
@@ -14,10 +14,6 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 
-env:
-  GODOT_VERSION: "4.6.2"
-  GODOT_TAG: "4.6.2-stable"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,29 +21,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Godot ${{ env.GODOT_VERSION }} & Web Export Template
-        run: |
-          mkdir -p /tmp/godot "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          curl -fsSL -o /tmp/godot/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip"
-          unzip -q /tmp/godot/godot.zip -d /tmp/godot
-          mv /tmp/godot/Godot_v${GODOT_TAG}_linux.x86_64 /tmp/godot/godot
-          chmod +x /tmp/godot/godot
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
 
-          curl -fsSL -o /tmp/godot/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz"
-          unzip -q -j /tmp/godot/templates.tpz "templates/web_*" "templates/version.txt" -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          ls -lh "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Import Godot project assets
-        run: /tmp/godot/godot --headless --import --path .
+      - name: Run automated opaque-pixel & Par-5 solver tests
+        run: npm test
 
-      - name: Run automated MVP & Par-5 solver verification suite
-        run: /tmp/godot/godot --headless --path . --script res://tools/verify_mvp.gd
-
-      - name: Export HTML5 WebGL (Single-Threaded)
-        run: |
-          mkdir -p build/web
-          /tmp/godot/godot --headless --verbose --path . --export-release "Web" build/web/index.html
-          ls -lh build/web
+      - name: Build production web app
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -55,7 +42,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "build/web"
+          path: "dist"
 
   deploy:
     environment:

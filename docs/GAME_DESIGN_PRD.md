@@ -1,8 +1,8 @@
 # Game Design PRD: *Willowbrook Tidy* (Working Title)
 
-**Document Version:** 1.1 (Locked MVP Playable Demo Spec)  
-**Target Platform:** Mobile Portrait (iOS & Android, 9:16 Logical `1080×1920`)  
-**Engine:** Godot 4.x (GDScript)  
+**Document Version:** 1.2 (HTML + Three.js 2.5D Web App Spec)  
+**Target Platform:** Mobile-First Portrait Web App (iOS Safari, Android Chrome, Desktop Framed)  
+**Engine / Stack:** HTML/CSS + TypeScript + Three.js (Vite)  
 **Genre:** Cozy Story-Driven Hidden-Object & Layered Sorting Puzzle  
 **Scope:** 3-Scene Playable Demo (Isometric Town Dioramas)  
 **Monetization / Boosters:** None (MVP)
@@ -26,7 +26,7 @@
 | Dimension | Specification |
 | :--- | :--- |
 | **Platform & Input** | Mobile Portrait (Touch: tap, drag-pan, pinch-zoom) + Desktop mouse fallback |
-| **Engine** | Godot 4.3+ (GDScript, Mobile / Compatibility renderer) |
+| **Engine** | HTML/CSS + TypeScript + Three.js (2.5D Isometric Stage, Vite) |
 | **MVP Content** | 3 playable isometric town diorama scenes + lightweight Town Map & Story beats |
 | **Missions** | Category-based (`N` distinct/varied items per category), 2–3 active missions at once |
 | **Bank (Holding Tray)** | 5 Par slots, infinitely expandable; extra slots beyond 5 tracked as Golf Par score |
@@ -283,44 +283,37 @@ Each of the 3 town scenes consists of:
 
 ---
 
-## 6. Godot 4 Technical Architecture
+## 6. Web App & Three.js 2.5D Technical Architecture
 
-### 6.1 Project Configuration
-- **Godot Version:** 4.3+ (GDScript)
-- **Viewport:** `1080×1920` (Portrait), `window/stretch/mode = "canvas_items"`, `window/stretch/aspect = "expand"`
-- **Orientation:** `display/window/handheld/orientation = "portrait"`
-- **Input Testing:** `input_devices/pointing/emulate_touch_from_mouse = true`
-- **Renderer:** `mobile` (or `gl_compatibility` for maximum low-end Android & web preview compatibility)
+### 6.1 Stack & Runtime Configuration
+- **Build & Runtime:** Vite 6 + TypeScript (`strict`) + Three.js (`WebGLRenderer`, `SRGBColorSpace`, `dpr <= 2`)
+- **Viewport & Layout:** Native HTML/CSS mobile-first portrait shell (`100dvh` full-bleed on phones with `env(safe-area-inset-*)`; centered `500px` portrait frame on desktop)
+- **3D 2.5D Stage (`DioramaRenderer.ts`):** Perspective camera with adjustable 3D diorama tilt (`0°–42°`, default `22°`), orbit yaw (`±28°`), smooth pan, pinch/wheel zoom, physical vertical stack height per layer, wooden-token backing rim, soft dynamic drop shadows, and exact 3D raycast → opaque-pixel UV hit-testing.
+- **Asset Delivery:** Lazy-loaded `2048×2048` WebP category atlases (~350–420 KB each) with pre-baked `48×48` binary alpha bitmasks embedded in each category JSON manifest (`tools/build_web_assets.py`).
 
-### 6.2 Repository & Scene Layout
+### 6.2 Repository Layout
 
 ```text
 find/
-├── project.godot
+├── index.html                 # Portrait mobile web entry point
+├── package.json / vite.config.ts
 ├── docs/
 │   └── GAME_DESIGN_PRD.md
-├── assets/
-│   ├── dioramas/              # Scene 1-3 clean isometric islands & props
-│   ├── sprites/categories/    # 2048x2048 per-category sprite sheets
-│   ├── ui/                    # Mission boxes, bank slots, badges, portraits
-│   └── audio/                 # Soft ASMR taps, wiggle thuds, marimba flushes
-├── resources/
-│   ├── categories/            # CategoryDefinition .tres files
-│   ├── items/                 # Generated ItemDefinition .tres files
-│   └── scenes/                # SceneBlueprint .tres files (Scene 1-3)
-├── scenes/
-│   ├── main.tscn              # App root & screen router
-│   ├── town_map.tscn          # 3-block isometric town hub
-│   ├── gameplay.tscn          # Main playable scene shell
-│   ├── dioramas/              # Scene1_Parlor.tscn, Scene2_Bakery.tscn, Scene3_Square.tscn
-│   └── ui/                    # MissionBar, BankTray, DialogueBox, ScorecardModal
-├── scripts/
-│   ├── resources/             # Custom Resource classes (ItemDefinition, etc.)
-│   ├── core/                  # GameManager, SaveManager, AudioManager
-│   ├── gameplay/              # ClutterBoard, ClutterItem, CameraController, MissionManager, BankManager
-│   └── procgen/               # ClutterGenerator, OcclusionEngine, LevelValidator
+├── public/assets/
+│   ├── dioramas/              # WebP Town Map + Scenes 1-3 clean isometric dioramas
+│   └── sprites/categories/    # 18 WebP 4x4 atlases + JSON manifests with baked 48x48 masks
+├── src/
+│   ├── main.ts / styles.css   # Cozy storybook HTML/CSS mobile UI
+│   ├── audio/SoundFX.ts       # Web Audio API procedural ASMR SFX
+│   ├── core/                  # BankManager, MissionManager, SaveManager (localStorage)
+│   ├── data/                  # Type definitions, 18-category catalog, 3 scene blueprints
+│   ├── engine/                # AlphaMask, OcclusionEngine, LevelValidator, ClutterGenerator, DioramaRenderer (Three.js)
+│   └── ui/                    # AppController, SpritePreview
+├── tests/
+│   └── engine.test.ts         # Vitest opaque-pixel, Golf-Par & 45-layout Par-5 stress tests
 └── tools/
-    └── sheet_importer.gd      # EditorScript for slicing category sprite sheets
+    ├── process_sheets.py      # 4x4 sprite sheet background removal & atlas packer
+    └── build_web_assets.py    # WebP encoder & 48x48 alpha bitmask baker
 ```
 
 ### 6.3 Core Data Schemas (`Resource` Classes)
