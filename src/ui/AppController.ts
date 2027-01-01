@@ -128,7 +128,6 @@ export class AppController {
     bgImg.src = `./assets/dioramas/town_map.webp${getCacheBustQuery()}`;
     bgImg.alt = "Willowbrook Town Map";
     stage.appendChild(bgImg);
-    screen.appendChild(stage);
 
     const header = document.createElement("div");
     header.className = "sb-card town-header";
@@ -141,15 +140,18 @@ export class AppController {
     `;
     screen.appendChild(header);
 
+    const content = document.createElement("div");
+    content.className = "town-content";
+    content.appendChild(stage);
+
+    const chapterList = document.createElement("div");
+    chapterList.className = "town-chapter-list";
+
     this.scenes.forEach((bp, idx) => {
       const unlocked = this.unlockAllDemo || this.save.isSceneUnlocked(idx);
       const rec = this.save.getSceneRecord(bp.sceneId);
       const completed = Boolean(rec?.completed);
-
-      const pin = document.createElement("div");
-      pin.className = `sb-card town-pin ${completed ? "completed" : unlocked ? "" : "locked"}`;
-      pin.style.left = `${bp.mapPinNormalized.x * 100}%`;
-      pin.style.top = `${bp.mapPinNormalized.y * 100}%`;
+      const statusCls = completed ? "completed" : unlocked ? "" : "locked";
 
       let metaHtml = `${bp.targetItemCount} Items • ${bp.categoryIds.length} Categories`;
       let metaColor = "";
@@ -163,23 +165,64 @@ export class AppController {
         metaHtml = `🔒 Restore Chapter ${idx} First`;
       }
 
+      const startChapterClick = () => {
+        if (!unlocked) return;
+        this.sfx.playUiTap();
+        this.openGameplay(idx, -1, false);
+      };
+
+      // 1. Portrait floating pin card on the map
+      const pin = document.createElement("div");
+      pin.className = `sb-card town-pin ${statusCls}`;
+      pin.style.left = `${bp.mapPinNormalized.x * 100}%`;
+      pin.style.top = `${bp.mapPinNormalized.y * 100}%`;
       pin.innerHTML = `
         <div class="pin-ch">CHAPTER ${idx + 1}</div>
         <div class="pin-title">${bp.title}</div>
         <div class="pin-meta" style="${metaColor}">${metaHtml}</div>
       `;
-
       const btn = document.createElement("button");
       btn.className = `sb-btn ${completed ? "mint" : ""}`;
       btn.disabled = !unlocked;
       btn.textContent = completed ? "Replay Block" : unlocked ? "Tidy This Block!" : "Locked";
-      btn.addEventListener("click", () => {
-        this.sfx.playUiTap();
-        this.openGameplay(idx, -1, false);
-      });
+      btn.addEventListener("click", startChapterClick);
       pin.appendChild(btn);
       stage.appendChild(pin);
+
+      // 2. Landscape unobstructed numbered marker dot pinned onto the island
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = `map-dot-badge ${statusCls}`;
+      dot.style.left = `${bp.mapPinNormalized.x * 100}%`;
+      dot.style.top = `${bp.mapPinNormalized.y * 100}%`;
+      dot.disabled = !unlocked;
+      dot.title = `Chapter ${idx + 1}: ${bp.title}`;
+      dot.textContent = completed ? "✓" : `${idx + 1}`;
+      dot.addEventListener("click", startChapterClick);
+      stage.appendChild(dot);
+
+      // 3. Landscape side-panel chapter card (zero overlap!)
+      const rowCard = document.createElement("div");
+      rowCard.className = `sb-card chapter-row-card ${statusCls}`;
+      rowCard.innerHTML = `
+        <div class="chapter-row-badge ${statusCls}">${completed ? "✓" : idx + 1}</div>
+        <div class="chapter-row-info">
+          <div class="pin-ch">CHAPTER ${idx + 1}</div>
+          <div class="pin-title">${bp.title}</div>
+          <div class="pin-meta" style="${metaColor}">${metaHtml}</div>
+        </div>
+      `;
+      const rowBtn = document.createElement("button");
+      rowBtn.className = `sb-btn ${completed ? "mint" : ""}`;
+      rowBtn.disabled = !unlocked;
+      rowBtn.textContent = completed ? "Replay" : unlocked ? "Tidy!" : "Locked";
+      rowBtn.addEventListener("click", startChapterClick);
+      rowCard.appendChild(rowBtn);
+      chapterList.appendChild(rowCard);
     });
+
+    content.appendChild(chapterList);
+    screen.appendChild(content);
 
     const footer = document.createElement("div");
     footer.className = "town-footer";
@@ -227,7 +270,7 @@ export class AppController {
     this.topHudEl.className = "top-hud";
 
     const topHudInner = document.createElement("div");
-    topHudInner.className = "hud-inner";
+    topHudInner.className = "hud-inner top-hud-inner";
 
     const navBar = document.createElement("div");
     navBar.className = "sb-card nav-bar";
@@ -607,6 +650,9 @@ export class AppController {
       cnt.textContent = `${m.collected}/${m.target}`;
       top.appendChild(cnt);
 
+      const details = document.createElement("div");
+      details.className = "mission-details";
+
       const name = document.createElement("div");
       name.className = "mission-name";
       name.textContent = cat ? cat.displayName : m.categoryId;
@@ -619,7 +665,8 @@ export class AppController {
       fill.style.background = cat ? cat.accentColor : "#4FA87B";
       track.appendChild(fill);
 
-      card.append(top, name, track);
+      details.append(name, track);
+      card.append(top, details);
       this.missionRowEl.appendChild(card);
       this.missionCardEls.push(card);
       this.lastMissionSlotUids[idx] = m.uid;

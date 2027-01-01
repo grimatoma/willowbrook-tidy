@@ -49,31 +49,31 @@ body {
   background: #fbf0da;
 }
 
-/* Shared storybook surfaces — fluidly scaled via vmin so UI stays big & crisp on phones, iPads & desktop */
+/* Shared storybook surfaces — balanced across phones, portrait/landscape iPads & desktop */
 .sb-card {
   background: var(--cream);
-  border: clamp(2.5px, 0.5vmin, 4.5px) solid var(--brown);
-  border-radius: clamp(16px, 3.4vmin, 30px);
-  box-shadow: 0 5px 16px rgba(68, 38, 16, 0.18);
+  border: clamp(2px, 0.42vmin, 3px) solid var(--brown);
+  border-radius: clamp(14px, 2.4vmin, 20px);
+  box-shadow: 0 4px 14px rgba(68, 38, 16, 0.16);
 }
 
 .sb-btn {
   appearance: none;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(15px, 3.1vmin, 26px);
+  font-size: clamp(14px, 2.6vmin, 18px);
   color: #ffffff;
   background: var(--coral);
-  border: clamp(2.5px, 0.48vmin, 4px) solid var(--brown);
-  border-radius: clamp(12px, 2.5vmin, 22px);
-  padding: clamp(9px, 1.8vmin, 16px) clamp(16px, 3.2vmin, 28px);
+  border: clamp(2px, 0.4vmin, 3px) solid var(--brown);
+  border-radius: clamp(11px, 2vmin, 16px);
+  padding: clamp(7px, 1.3vmin, 11px) clamp(13px, 2.4vmin, 20px);
   cursor: pointer;
   box-shadow: 0 3px 0 rgba(92, 58, 33, 0.25);
   transition: transform 0.08s ease, filter 0.12s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .sb-btn:hover:not(:disabled) {
@@ -113,8 +113,19 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #f2baa2 0%, #f8ddc1 52%, #faebd6 100%);
+  background: linear-gradient(180deg, #f3bca2 0%, #f8dec2 52%, #faecd8 100%);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.town-content {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +134,7 @@ body {
 .town-map-stage {
   position: relative;
   height: 100%;
-  width: min(100%, calc(100dvh * 0.72));
+  width: min(100%, calc(100dvh * 0.7));
   flex-shrink: 0;
 }
 
@@ -134,50 +145,53 @@ body {
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+  /* Softly feather left/right edges when viewport is wider than the portrait island (e.g. iPad!) */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
 }
 
 .town-header {
   position: absolute;
-  top: max(clamp(14px, 2.8vmin, 32px), env(safe-area-inset-top));
+  top: max(clamp(10px, 2vmin, 18px), env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  width: min(94vw, 900px);
-  padding: clamp(12px, 2.4vmin, 22px) clamp(16px, 3vmin, 28px);
+  width: min(94vw, 620px);
+  padding: clamp(9px, 1.8vmin, 14px) clamp(14px, 2.6vmin, 22px);
   text-align: center;
-  z-index: 4;
+  z-index: 5;
 }
 
 .town-title-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.8vmin, 16px);
+  gap: clamp(8px, 1.5vmin, 12px);
   flex-wrap: wrap;
 }
 
 .town-header h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(24px, 5.4vmin, 48px);
+  font-size: clamp(22px, 4.4vmin, 32px);
   letter-spacing: 0.04em;
   color: var(--brown);
 }
 
 .version-badge {
   font-family: var(--font-display);
-  font-size: clamp(12px, 2.5vmin, 22px);
+  font-size: clamp(11.5px, 2.1vmin, 15px);
   font-weight: 700;
   color: var(--brown);
   background: var(--warm-panel);
   border: 2px solid var(--brown-soft);
   border-radius: 99px;
-  padding: clamp(2px, 0.5vmin, 5px) clamp(9px, 1.8vmin, 16px);
+  padding: 2px 10px;
   white-space: nowrap;
 }
 
 .town-header .subtitle {
-  margin-top: clamp(3px, 0.6vmin, 6px);
-  font-size: clamp(13px, 2.9vmin, 24px);
+  margin-top: 3px;
+  font-size: clamp(12.5px, 2.3vmin, 16px);
   font-weight: 700;
   color: var(--brown-soft);
 }
@@ -185,58 +199,66 @@ body {
 .town-pin {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: clamp(190px, 41vmin, 360px);
-  padding: clamp(10px, 2.1vmin, 18px) clamp(11px, 2.2vmin, 20px);
+  width: clamp(150px, 37vw, 220px);
+  padding: clamp(8px, 1.5vmin, 12px) clamp(9px, 1.6vmin, 13px);
   text-align: center;
   z-index: 3;
   transition: transform 0.16s ease;
 }
 
-.town-pin.completed {
+.town-pin.completed,
+.chapter-row-card.completed {
   background: #effaef;
 }
 
-.town-pin.locked {
+.town-pin.locked,
+.chapter-row-card.locked {
   background: #e1d7cb;
 }
 
-.town-pin .pin-ch {
-  font-size: clamp(11px, 2.1vmin, 18px);
+.pin-ch {
+  font-size: clamp(10px, 1.7vmin, 12px);
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--brown-soft);
 }
 
-.town-pin .pin-title {
+.pin-title {
   font-family: var(--font-display);
-  font-size: clamp(15px, 3.2vmin, 28px);
+  font-size: clamp(14px, 2.5vmin, 19px);
   font-weight: 700;
   line-height: 1.15;
-  margin: 3px 0 4px;
+  margin: 2px 0 3px;
 }
 
-.town-pin .pin-meta {
-  font-size: clamp(12px, 2.5vmin, 21px);
+.pin-meta {
+  font-size: clamp(11.5px, 2vmin, 14px);
   font-weight: 700;
   color: var(--brown-soft);
-  margin-bottom: clamp(7px, 1.5vmin, 12px);
+  margin-bottom: clamp(6px, 1.2vmin, 9px);
 }
 
 .town-pin .sb-btn {
   width: 100%;
-  padding: clamp(7px, 1.5vmin, 13px) 10px;
-  font-size: clamp(13.5px, 2.8vmin, 23px);
+  padding: clamp(6px, 1.2vmin, 9px) 8px;
+  font-size: clamp(13px, 2.2vmin, 16px);
+}
+
+/* Landscape-only town map elements (hidden in portrait) */
+.map-dot-badge,
+.town-chapter-list {
+  display: none;
 }
 
 .town-footer {
   position: absolute;
-  bottom: max(clamp(16px, 3vmin, 36px), env(safe-area-inset-bottom));
+  bottom: max(clamp(12px, 2.2vmin, 20px), env(safe-area-inset-bottom));
   left: 16px;
   right: 16px;
   display: flex;
   justify-content: center;
-  gap: clamp(10px, 2.2vmin, 20px);
-  z-index: 4;
+  gap: clamp(8px, 1.8vmin, 14px);
+  z-index: 5;
 }
 
 /* =========================
@@ -348,13 +370,13 @@ body {
 .nav-bar {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1.8vmin, 16px);
-  padding: clamp(8px, 1.6vmin, 14px) clamp(10px, 2vmin, 18px);
+  gap: clamp(6px, 1.4vmin, 12px);
+  padding: clamp(6px, 1.1vmin, 10px) clamp(8px, 1.6vmin, 14px);
 }
 
 .nav-bar .sb-btn {
-  padding: clamp(7px, 1.4vmin, 13px) clamp(12px, 2.4vmin, 22px);
-  font-size: clamp(13.5px, 2.8vmin, 23px);
+  padding: clamp(6px, 1.1vmin, 9px) clamp(10px, 1.8vmin, 16px);
+  font-size: clamp(13px, 2.2vmin, 16px);
   flex-shrink: 0;
 }
 
@@ -366,7 +388,7 @@ body {
 
 .nav-title {
   font-family: var(--font-display);
-  font-size: clamp(16px, 3.4vmin, 30px);
+  font-size: clamp(15px, 2.8vmin, 21px);
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -376,8 +398,8 @@ body {
 .nav-sub {
   display: flex;
   justify-content: center;
-  gap: clamp(10px, 2.2vmin, 22px);
-  font-size: clamp(12.5px, 2.6vmin, 22px);
+  gap: clamp(8px, 1.6vmin, 14px);
+  font-size: clamp(12px, 2.1vmin, 15px);
   font-weight: 700;
   color: var(--brown-soft);
 }
@@ -385,7 +407,7 @@ body {
 /* Mission Boxes Row */
 .mission-row {
   display: flex;
-  gap: clamp(8px, 1.6vmin, 16px);
+  gap: clamp(8px, 1.4vmin, 12px);
   justify-content: center;
   pointer-events: none;
 }
@@ -394,18 +416,26 @@ body {
   pointer-events: auto;
   flex: 1;
   min-width: 0;
-  background: rgba(255, 247, 235, 0.95);
-  backdrop-filter: blur(6px);
-  border: clamp(2.5px, 0.5vmin, 4px) solid var(--brown);
-  border-radius: clamp(14px, 2.8vmin, 24px);
-  padding: clamp(7px, 1.4vmin, 13px) clamp(8px, 1.6vmin, 14px);
+  background: rgba(255, 247, 235, 0.96);
+  border: clamp(2px, 0.4vmin, 3px) solid var(--brown);
+  border-radius: clamp(12px, 2.2vmin, 18px);
+  padding: clamp(6px, 1.1vmin, 9px) clamp(8px, 1.4vmin, 12px);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(68, 38, 16, 0.16);
+  box-shadow: 0 3px 10px rgba(68, 38, 16, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(3px, 0.7vmin, 6px);
+  gap: clamp(3px, 0.6vmin, 5px);
   transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.mission-details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.6vmin, 5px);
+  min-width: 0;
 }
 
 .mission-card:hover {
@@ -432,7 +462,7 @@ body {
 
 .mission-done-label {
   font-family: var(--font-display);
-  font-size: clamp(14px, 3vmin, 24px);
+  font-size: clamp(13px, 2.4vmin, 18px);
   font-weight: 700;
   color: var(--mint);
 }
@@ -441,24 +471,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 1.4vmin, 12px);
+  gap: clamp(6px, 1.2vmin, 10px);
 }
 
 .mission-icon {
-  width: clamp(40px, 8.2vmin, 72px);
-  height: clamp(40px, 8.2vmin, 72px);
+  width: clamp(34px, 6.8vmin, 46px);
+  height: clamp(34px, 6.8vmin, 46px);
   object-fit: contain;
 }
 
 .mission-count {
   font-family: var(--font-display);
-  font-size: clamp(19px, 4.1vmin, 34px);
+  font-size: clamp(17px, 3.4vmin, 24px);
   font-weight: 700;
   color: var(--brown);
 }
 
 .mission-name {
-  font-size: clamp(12.5px, 2.6vmin, 22px);
+  font-size: clamp(12px, 2.2vmin, 15px);
   font-weight: 800;
   color: var(--brown);
   white-space: nowrap;
@@ -469,7 +499,7 @@ body {
 
 .mission-bar-track {
   width: 100%;
-  height: clamp(8px, 1.6vmin, 14px);
+  height: clamp(7px, 1.3vmin, 10px);
   border-radius: 99px;
   background: #e8d8c2;
   border: 1.5px solid var(--brown-soft);
@@ -550,36 +580,38 @@ body {
 }
 
 .bank-panel {
-  padding: clamp(8px, 1.6vmin, 16px) clamp(10px, 2vmin, 18px);
-  background: rgba(255, 247, 235, 0.95);
-  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(7px, 1.2vmin, 11px) clamp(9px, 1.6vmin, 14px);
+  background: rgba(255, 247, 235, 0.96);
 }
 
 .bank-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: clamp(7px, 1.4vmin, 12px);
+  gap: 8px;
+  margin-bottom: clamp(6px, 1vmin, 9px);
 }
 
 .bank-meta {
   font-family: var(--font-display);
-  font-size: clamp(13.5px, 2.8vmin, 24px);
+  font-size: clamp(12.5px, 2.3vmin, 16px);
   font-weight: 600;
   color: var(--brown);
 }
 
 .golf-pill {
   font-family: var(--font-display);
-  font-size: clamp(14px, 3vmin, 25px);
+  font-size: clamp(13px, 2.4vmin, 17px);
   font-weight: 700;
   color: #fff;
-  padding: clamp(3px, 0.7vmin, 6px) clamp(12px, 2.4vmin, 20px);
+  padding: 2px clamp(10px, 1.8vmin, 15px);
   border-radius: 99px;
-  border: clamp(2px, 0.4vmin, 3.5px) solid var(--brown);
+  border: 2px solid var(--brown);
   background: var(--mint);
   transition: transform 0.16s ease, background 0.2s ease;
+  white-space: nowrap;
 }
 
 .golf-pill.pop {
@@ -589,27 +621,27 @@ body {
 .bank-scroll {
   display: flex;
   align-items: stretch;
-  gap: clamp(7px, 1.4vmin, 14px);
+  gap: clamp(6px, 1.2vmin, 10px);
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--brown-soft) transparent;
 }
 
 .bank-slot {
-  flex: 0 0 calc((100% - clamp(28px, 5.6vmin, 56px)) / 5);
-  min-width: clamp(64px, 13.5vmin, 136px);
-  height: clamp(72px, 14.5vmin, 130px);
+  flex: 0 0 calc((100% - clamp(24px, 4.8vmin, 40px)) / 5);
+  min-width: clamp(58px, 11vmin, 96px);
+  height: clamp(68px, 12.5vmin, 84px);
   background: var(--warm-slot);
-  border: clamp(2px, 0.42vmin, 3.5px) solid var(--brown-soft);
-  border-radius: clamp(13px, 2.5vmin, 22px);
+  border: 2px solid var(--brown-soft);
+  border-radius: clamp(11px, 2vmin, 16px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(4px, 0.7vmin, 7px);
+  padding: 4px;
   position: relative;
 }
 
@@ -620,19 +652,19 @@ body {
 
 .bank-slot-num {
   font-family: var(--font-display);
-  font-size: clamp(18px, 3.8vmin, 32px);
+  font-size: clamp(16px, 3vmin, 22px);
   font-weight: 700;
   color: rgba(135, 96, 67, 0.35);
 }
 
 .bank-slot-img {
-  width: clamp(48px, 9.8vmin, 92px);
-  height: clamp(48px, 9.8vmin, 92px);
+  width: clamp(40px, 7.6vmin, 52px);
+  height: clamp(40px, 7.6vmin, 52px);
   object-fit: contain;
 }
 
 .bank-slot-tag {
-  font-size: clamp(10px, 2vmin, 17px);
+  font-size: clamp(9.5px, 1.6vmin, 11.5px);
   font-weight: 800;
   color: var(--brown);
   white-space: nowrap;
@@ -662,18 +694,18 @@ body {
 
 .cam-btn {
   appearance: none;
-  width: clamp(46px, 9.5vmin, 74px);
-  height: clamp(46px, 9.5vmin, 74px);
-  border-radius: clamp(14px, 2.8vmin, 22px);
+  width: clamp(42px, 7.6vmin, 52px);
+  height: clamp(42px, 7.6vmin, 52px);
+  border-radius: clamp(12px, 2.2vmin, 16px);
   background: rgba(255, 247, 235, 0.94);
-  border: clamp(2.5px, 0.48vmin, 4px) solid var(--brown);
+  border: 2.5px solid var(--brown);
   color: var(--brown);
   font-family: var(--font-display);
-  font-size: clamp(24px, 5vmin, 40px);
+  font-size: clamp(22px, 4vmin, 28px);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(68, 38, 16, 0.2);
+  box-shadow: 0 3px 10px rgba(68, 38, 16, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -706,23 +738,25 @@ body {
 }
 
 .modal-card {
-  width: min(92vw, 760px);
-  padding: clamp(18px, 3.6vmin, 32px);
+  width: min(92vw, 600px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: clamp(16px, 2.8vmin, 24px);
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2.4vmin, 20px);
+  gap: clamp(10px, 2vmin, 16px);
 }
 
 .modal-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(20px, 4.4vmin, 36px);
+  font-size: clamp(19px, 3.6vmin, 26px);
   text-align: center;
 }
 
 .modal-desc {
   margin: 0;
-  font-size: clamp(14px, 3vmin, 24px);
+  font-size: clamp(13.5px, 2.4vmin, 17px);
   font-weight: 700;
   color: var(--brown-soft);
   text-align: center;
@@ -733,14 +767,14 @@ body {
 .peek-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: clamp(8px, 1.6vmin, 14px);
+  gap: clamp(6px, 1.4vmin, 10px);
 }
 
 .peek-tile {
   background: var(--warm-panel);
   border: 2px solid var(--brown-soft);
-  border-radius: clamp(12px, 2.2vmin, 18px);
-  padding: clamp(6px, 1.3vmin, 12px) 6px;
+  border-radius: 12px;
+  padding: clamp(6px, 1vmin, 10px) 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -748,13 +782,13 @@ body {
 }
 
 .peek-tile img {
-  width: clamp(54px, 11vmin, 96px);
-  height: clamp(54px, 11vmin, 96px);
+  width: clamp(48px, 9vmin, 68px);
+  height: clamp(48px, 9vmin, 68px);
   object-fit: contain;
 }
 
 .peek-tile span {
-  font-size: clamp(11px, 2.2vmin, 18px);
+  font-size: clamp(10.5px, 1.8vmin, 13px);
   font-weight: 800;
   text-align: center;
   line-height: 1.15;
@@ -764,25 +798,25 @@ body {
 .tinker-group {
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 1vmin, 10px);
+  gap: 5px;
 }
 
 .tinker-label {
   display: flex;
   justify-content: space-between;
-  font-size: clamp(14px, 3vmin, 24px);
+  font-size: clamp(13.5px, 2.4vmin, 17px);
   font-weight: 800;
 }
 
 .tinker-range {
   width: 100%;
-  height: clamp(22px, 4vmin, 36px);
+  height: 24px;
   accent-color: var(--coral);
   cursor: pointer;
 }
 
 .tinker-note {
-  font-size: clamp(12px, 2.4vmin, 19px);
+  font-size: clamp(12px, 2vmin, 14px);
   color: var(--brown-soft);
   line-height: 1.35;
 }
@@ -791,15 +825,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: clamp(14px, 3vmin, 24px);
+  font-size: clamp(13.5px, 2.4vmin, 17px);
   font-weight: 800;
   cursor: pointer;
-  padding: clamp(4px, 0.9vmin, 8px) 0;
+  padding: 4px 0;
 }
 
 .tinker-toggle input {
-  width: clamp(20px, 4vmin, 34px);
-  height: clamp(20px, 4vmin, 34px);
+  width: 22px;
+  height: 22px;
   accent-color: var(--mint);
   cursor: pointer;
 }
@@ -807,9 +841,9 @@ body {
 .validator-box {
   background: var(--warm-panel);
   border: 2px solid var(--brown-soft);
-  border-radius: clamp(12px, 2.2vmin, 18px);
-  padding: clamp(9px, 1.8vmin, 16px) clamp(12px, 2.2vmin, 18px);
-  font-size: clamp(12.5px, 2.6vmin, 21px);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: clamp(12px, 2.1vmin, 15px);
   font-weight: 700;
   line-height: 1.45;
 }
@@ -943,5 +977,300 @@ body {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* ========================================================
+   LANDSCAPE iPAD / TABLET / DESKTOP ADAPTIVE LAYOUT
+   Maximizes playable area (~80% height!) and replaces
+   overlapping map pins with a crisp 2-column Town Map.
+   ======================================================== */
+@media (min-aspect-ratio: 11/10) and (min-width: 700px) {
+  /* --- TOWN MAP: Clean 2-column Island + Chapter List --- */
+  .town-map-screen {
+    padding: max(12px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .town-header {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    flex-shrink: 0;
+    width: min(100%, 920px);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .town-header h1 {
+    font-size: clamp(20px, 2.8vw, 28px);
+  }
+
+  .town-header .subtitle {
+    margin-top: 0;
+    font-size: 14px;
+  }
+
+  .town-content {
+    max-width: 1080px;
+    gap: clamp(16px, 3vw, 36px);
+    padding: 0 8px;
+  }
+
+  .town-map-stage {
+    height: min(100%, 560px);
+    width: auto;
+    aspect-ratio: 0.72;
+    max-width: 48%;
+  }
+
+  .town-map-bg {
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 64%, transparent 98%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 64%, transparent 98%);
+  }
+
+  .town-pin {
+    display: none;
+  }
+
+  .map-dot-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--brown);
+    background: var(--coral);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(68, 38, 16, 0.32);
+    z-index: 4;
+    transition: transform 0.12s ease;
+  }
+
+  .map-dot-badge:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+
+  .map-dot-badge.completed {
+    background: var(--mint);
+  }
+
+  .map-dot-badge.locked {
+    background: #c7b9a8;
+    color: #ede6dc;
+    cursor: not-allowed;
+  }
+
+  .town-chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 0;
+    max-width: 470px;
+  }
+
+  .chapter-row-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .chapter-row-badge {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2.5px solid var(--brown);
+    background: var(--coral);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chapter-row-badge.completed {
+    background: var(--mint);
+  }
+
+  .chapter-row-badge.locked {
+    background: #c7b9a8;
+    color: #ede6dc;
+  }
+
+  .chapter-row-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chapter-row-info .pin-meta {
+    margin-bottom: 0;
+  }
+
+  .chapter-row-card .sb-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+
+  .town-footer {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    flex-shrink: 0;
+  }
+
+  /* --- GAMEPLAY: Ultra-compact single-row Top & Bottom bars (~80% playable!) --- */
+  .top-hud {
+    padding: max(5px, env(safe-area-inset-top)) 10px 5px;
+  }
+
+  .hud-inner {
+    width: min(100%, 1180px);
+  }
+
+  .top-hud-inner {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .nav-bar {
+    flex: 0 1 380px;
+    min-width: 0;
+    padding: 5px 8px;
+    gap: 8px;
+  }
+
+  .nav-bar .sb-btn {
+    padding: 6px 11px;
+    font-size: 14px;
+  }
+
+  .nav-title {
+    font-size: 16px;
+  }
+
+  .nav-sub {
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .mission-row {
+    flex: 1 1 0;
+    gap: 8px;
+  }
+
+  .mission-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 9px;
+    border-radius: 14px;
+  }
+
+  .mission-top {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mission-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mission-count {
+    font-size: 19px;
+  }
+
+  .mission-details {
+    flex: 1;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .mission-name {
+    font-size: 13px;
+  }
+
+  .mission-bar-track {
+    height: 7px;
+  }
+
+  .bottom-hud {
+    padding: 5px 10px max(6px, env(safe-area-inset-bottom));
+  }
+
+  .bank-panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+  }
+
+  .bank-header {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .bank-meta {
+    font-size: 12.5px;
+  }
+
+  .golf-pill {
+    font-size: 13.5px;
+    padding: 1px 11px;
+  }
+
+  .bank-scroll {
+    flex: 1;
+    padding-bottom: 0;
+    gap: 8px;
+  }
+
+  .bank-slot {
+    flex: 0 0 calc((100% - 32px) / 5);
+    min-width: 84px;
+    height: 52px;
+    flex-direction: row;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+
+  .bank-slot-img {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .bank-slot-tag {
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .bank-slot-num {
+    font-size: 18px;
   }
 }
