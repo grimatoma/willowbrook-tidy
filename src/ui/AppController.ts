@@ -74,6 +74,7 @@ export class AppController {
   private modalHostEl!: HTMLDivElement;
   private victoryHostEl!: HTMLDivElement;
   private missionCardEls: HTMLElement[] = [];
+  private lastMissionSlotUids: Array<number | null> = [];
   private bankSlotEls: HTMLElement[] = [];
 
   constructor(rootEl: HTMLElement) {
@@ -411,6 +412,7 @@ export class AppController {
       bp.initialActiveMissions,
       bp.maxActiveMissions
     );
+    this.lastMissionSlotUids = new Array<number | null>(this.missions.slots.length).fill(null);
 
     this.navTitleEl.textContent = bp.title;
     this.updateProgressHud();
@@ -495,8 +497,10 @@ export class AppController {
     let step = 0;
     while (!this.levelCleared) {
       let matched = false;
-      for (let mi = 0; mi < this.missions.activeMissions.length; mi++) {
-        const catId = this.missions.activeMissions[mi].categoryId;
+      for (let mi = 0; mi < this.missions.slots.length; mi++) {
+        const slotMission = this.missions.slots[mi];
+        if (!slotMission) continue;
+        const catId = slotMission.categoryId;
         const popped = this.bank.popMatchingOne(catId);
         if (popped) {
           matched = true;
@@ -569,11 +573,25 @@ export class AppController {
     this.missionRowEl.innerHTML = "";
     this.missionCardEls = [];
 
-    this.missions.activeMissions.forEach((m) => {
+    this.missions.slots.forEach((m, idx) => {
+      const prevUid = this.lastMissionSlotUids[idx] ?? null;
+
+      if (!m) {
+        // Keep a subtle completed placeholder so the remaining quest NEVER shifts!
+        const placeholder = document.createElement("div");
+        placeholder.className = "mission-card done-slot";
+        placeholder.innerHTML = `<div class="mission-done-label">✓ All Sorted</div>`;
+        this.missionRowEl.appendChild(placeholder);
+        this.missionCardEls.push(placeholder);
+        this.lastMissionSlotUids[idx] = null;
+        return;
+      }
+
       const cat = this.categories.get(m.categoryId);
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "mission-card";
+      const isNewArrival = prevUid !== null && prevUid !== m.uid;
+      card.className = `mission-card${isNewArrival ? " just-arrived" : ""}`;
       card.addEventListener("click", () => {
         this.sfx.playUiTap();
         this.openCategoryPeekModal(m.categoryId);
@@ -604,6 +622,7 @@ export class AppController {
       card.append(top, name, track);
       this.missionRowEl.appendChild(card);
       this.missionCardEls.push(card);
+      this.lastMissionSlotUids[idx] = m.uid;
     });
   }
 

@@ -104,7 +104,7 @@ describe("Willowbrook Tidy 2.5D Engine", () => {
     expect(bank.getParScore()).toBe(2); // +2 Double Bogey, never fails!
   });
 
-  it("never displays duplicate category missions simultaneously", () => {
+  it("replaces completed missions in-place at steady slot count with zero duplicates", () => {
     const mm = new MissionManager();
     mm.setup(
       [
@@ -114,20 +114,43 @@ describe("Willowbrook Tidy 2.5D Engine", () => {
         { categoryId: "fresh_fruit", target: 2 },
         { categoryId: "coffee_gear", target: 2 },
       ],
-      3,
-      3
+      2,
+      2
     );
 
-    const assertNoDuplicates = () => {
+    const assertInvariants = () => {
+      expect(mm.slots.length).toBe(2); // steady 2 slots, never jumps to 3!
       const cats = mm.activeMissions.map((m) => m.categoryId);
       expect(new Set(cats).size).toBe(cats.length);
     };
 
-    assertNoDuplicates();
+    assertInvariants();
+    // Initial slots: [baked_goods, coffee_gear]
+    expect(mm.slots[0]?.categoryId).toBe("baked_goods");
+    expect(mm.slots[1]?.categoryId).toBe("coffee_gear");
+    const slot1UidBefore = mm.slots[1]!.uid;
+
+    // Complete slot 0 -> new mission MUST land in slot 0, and slot 1 MUST NOT shift!
+    mm.recordDelivery(0);
+    mm.recordDelivery(0);
+    assertInvariants();
+    expect(mm.slots[1]?.uid).toBe(slot1UidBefore);
+    expect(mm.slots[0]?.categoryId).toBe("fresh_fruit");
+
+    // Complete slot 1 -> slot 0 MUST stay untouched in place!
+    const slot0UidBefore = mm.slots[0]!.uid;
+    mm.recordDelivery(1);
+    mm.recordDelivery(1);
+    assertInvariants();
+    expect(mm.slots[0]?.uid).toBe(slot0UidBefore);
+    expect(mm.slots[1]?.categoryId).toBe("baked_goods");
+
+    // Finish remaining slots cleanly without duplicates
     let safety = 50;
     while (mm.activeMissions.length > 0 && safety-- > 0) {
-      mm.recordDelivery(0);
-      assertNoDuplicates();
+      const idx = mm.slots.findIndex((s) => s !== null);
+      mm.recordDelivery(idx);
+      assertInvariants();
     }
     expect(mm.totalItemsCollected).toBe(10);
   });

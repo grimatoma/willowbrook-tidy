@@ -275,19 +275,45 @@ export function simulateLevel(
     collected: 0,
   }));
 
-  const activeMissions: SimMission[] = [];
-  let completedMissions = 0;
+  const slotCount = Math.max(1, Math.min(initialActiveSlots, maxActiveSlots));
+  const activeSlots: Array<SimMission | null> = new Array(slotCount).fill(null);
+  const getActiveList = () => activeSlots.filter((m): m is SimMission => m !== null);
 
-  const fillActive = (cap: number) => {
-    while (activeMissions.length < cap && pendingQueue.length > 0) {
-      const activeCats = new Set(activeMissions.map((m) => m.categoryId));
-      const idx = pendingQueue.findIndex((m) => !activeCats.has(m.categoryId));
-      if (idx === -1) break;
+  const fillActive = (preferredSlot?: number, avoidCat?: string) => {
+    const order: number[] = [];
+    if (preferredSlot !== undefined && preferredSlot >= 0 && preferredSlot < slotCount) {
+      order.push(preferredSlot);
+    }
+    for (let i = 0; i < slotCount; i++) {
+      if (i !== preferredSlot) order.push(i);
+    }
+    for (const sIdx of order) {
+      if (activeSlots[sIdx] !== null || pendingQueue.length === 0) continue;
+      const activeCats = new Set<string>();
+      for (const s of activeSlots) {
+        if (s !== null) activeCats.add(s.categoryId);
+      }
+      let idx = -1;
+      if (avoidCat && sIdx === preferredSlot) {
+        idx = pendingQueue.findIndex((m) => !activeCats.has(m.categoryId) && m.categoryId !== avoidCat);
+      }
+      if (idx === -1) {
+        idx = pendingQueue.findIndex((m) => !activeCats.has(m.categoryId));
+      }
+      if (idx === -1) continue;
       const [picked] = pendingQueue.splice(idx, 1);
-      activeMissions.push(picked);
+      activeSlots[sIdx] = picked;
     }
   };
-  fillActive(initialActiveSlots);
+  fillActive();
+
+  const findSlotMatching = (catId: string): number => {
+    for (let i = 0; i < activeSlots.length; i++) {
+      const m = activeSlots[i];
+      if (m && m.categoryId === catId && m.collected < m.target) return i;
+    }
+    return -1;
+  };
 
   const bank: string[] = [];
   let peakBank = 0;
@@ -299,14 +325,15 @@ export function simulateLevel(
     while (flushed) {
       flushed = false;
       for (let bi = bank.length - 1; bi >= 0; bi--) {
-        const mi = findMatchingMission(activeMissions, bank[bi]);
+        const mi = findSlotMatching(bank[bi]);
         if (mi !== -1) {
           bank.splice(bi, 1);
-          activeMissions[mi].collected++;
-          if (activeMissions[mi].collected >= activeMissions[mi].target) {
-            activeMissions.splice(mi, 1);
-            completedMissions++;
-            fillActive(completedMissions >= 1 ? maxActiveSlots : initialActiveSlots);
+          const slotM = activeSlots[mi]!;
+          slotM.collected++;
+          if (slotM.collected >= slotM.target) {
+            const doneCat = slotM.categoryId;
+            activeSlots[mi] = null;
+            fillActive(mi, doneCat);
           }
           flushed = true;
           break;
@@ -324,9 +351,10 @@ export function simulateLevel(
     let bestPrio = -1;
     for (let i = 0; i < n; i++) {
       if (active[i] === 0 || ratios[i] > occlusionThreshold) continue;
-      const mi = findMatchingMission(activeMissions, g.categories[i]);
+      const mi = findSlotMatching(g.categories[i]);
       if (mi !== -1) {
-        const rem = activeMissions[mi].target - activeMissions[mi].collected;
+        const slotM = activeSlots[mi]!;
+        const rem = slotM.target - slotM.collected;
         const prio = 100 - rem;
         if (prio > bestPrio) {
           bestPrio = prio;
@@ -336,16 +364,17 @@ export function simulateLevel(
     }
 
     if (bestIdx !== -1) {
-      const mi = findMatchingMission(activeMissions, g.categories[bestIdx]);
+      const mi = findSlotMatching(g.categories[bestIdx]);
       active[bestIdx] = 0;
       remaining--;
       report.stepsTaken++;
       updateDependents(bestIdx, g, active, ratios);
-      activeMissions[mi].collected++;
-      if (activeMissions[mi].collected >= activeMissions[mi].target) {
-        activeMissions.splice(mi, 1);
-        completedMissions++;
-        fillActive(completedMissions >= 1 ? maxActiveSlots : initialActiveSlots);
+      const slotM = activeSlots[mi]!;
+      slotM.collected++;
+      if (slotM.collected >= slotM.target) {
+        const doneCat = slotM.categoryId;
+        activeSlots[mi] = null;
+        fillActive(mi, doneCat);
       }
       continue;
     }
@@ -355,7 +384,7 @@ export function simulateLevel(
       g,
       active,
       ratios,
-      activeMissions,
+      getActiveList(),
       pendingQueue,
       occlusionThreshold
     );
@@ -385,7 +414,7 @@ export function simulateLevel(
   report.clearable =
     remaining === 0 &&
     bank.length === 0 &&
-    activeMissions.length === 0 &&
+    activeSlots.every((s) => s === null) &&
     pendingQueue.length === 0;
 
   if (!report.clearable) {
