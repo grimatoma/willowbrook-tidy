@@ -51,7 +51,7 @@ export const CATEGORY_METAS: CategoryMeta[] = [
   {
     id: "potted_plants",
     name: "Potted Plants",
-    hint: "Succulents, flower pots, bouquets, bonsai, ferns & watering cans",
+    hint: "Succulents, flower pots, bouquets, bonsai, snake plants, ferns & herbs",
     color: "#6FB37A",
     exclusive: ["gardening_tools"],
     scale: 1.05,
@@ -141,7 +141,7 @@ export const CATEGORY_METAS: CategoryMeta[] = [
   {
     id: "gardening_tools",
     name: "Gardening Tools",
-    hint: "Trowels, pruning shears, gloves, seed packets, rakes & plant misters",
+    hint: "Trowels, pruning shears, watering can, gloves, seed packets, rakes & misters",
     color: "#6BA368",
     exclusive: ["potted_plants", "hair_styling"],
     scale: 1.02,
