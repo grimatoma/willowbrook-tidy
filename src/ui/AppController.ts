@@ -471,9 +471,21 @@ export class AppController {
 
     this.renderer = new DioramaRenderer(stage, debugLayer, {
       onItemPicked: (sim, sx, sy) => this.handleBoardItemPicked(sim, sx, sy),
-      onItemBlocked: () => {
+      onItemBlocked: (_sim, reasonLabel, sx, sy) => {
         this.sfx.playBlocked();
         this.sfx.vibrate(18);
+        if (reasonLabel && sx !== undefined && sy !== undefined) {
+          this.spawnFloatingPop(reasonLabel, sx, sy, "#b04832");
+        }
+      },
+      onBroomSwept: (uid, flipped, rem, sx, sy) => {
+        this.idleSec = 0;
+        this.hideEdgeHints();
+        this.sfx.playBroomSweep();
+        this.sfx.vibrate(20);
+        this.spawnFloatingPop(`🧹 Flipped ${flipped} items!`, sx, sy, "#d97a2b");
+        this.updateTwistHud();
+        this.handleFtueActionCompleted("broom", uid, rem);
       },
       onCrateOpened: (uid, revealed, rem, sx, sy) => {
         this.idleSec = 0;
@@ -956,10 +968,12 @@ export class AppController {
     if (!this.twistHudEl || !this.renderer || !this.currentBlueprint) return;
     const c = this.renderer.getSpecialCounts();
     const parts: string[] = [];
-    if (this.currentBlueprint.twistType === "pastry_crates" && c.crates > 0) {
-      parts.push(`🎁 ${c.crates} Box${c.crates === 1 ? "" : "es"}`);
+    if (this.currentBlueprint.twistType === "pastry_crates") {
+      if (c.brooms > 0) parts.push(`🧹 ${c.brooms}`);
+      if (c.crates > 0) parts.push(`🎁 ${c.crates} Box${c.crates === 1 ? "" : "es"}`);
     } else if (this.currentBlueprint.twistType === "autumn_leaves") {
       if (c.leaves > 0) parts.push(`🍂 ${c.leaves}`);
+      if (c.brooms > 0) parts.push(`🧹 ${c.brooms}`);
       if (c.chests > 0) parts.push(`🔒 ${c.chests}`);
       if (c.chests > 0 || this.keysHeld > 0) {
         parts.push(`🔑 ${this.keysHeld}`);
@@ -1223,23 +1237,24 @@ export class AppController {
         target
       );
     } else if (bp.twistType === "pastry_crates") {
-      // Chapter 2: Interactive tap on a real Sealed Pastry Box!
-      const target = this.renderer.getFtueTarget("crate", []);
-      if (!target) return;
-      this.showFtueStep(
-        "ch2_crate",
-        "🎁 Chapter 2 Twist: Sealed Pastry Boxes",
-        `Bram's props are tucked inside ribbon-tied boxes &amp; cloches! <b>Tap this ${target.label}</b> to pop it open and spill the hidden items!`,
-        target
-      );
+      // Chapter 2 Step 1: Spotlight the Sweeping Broom next to a BURIED Pastry Box!
+      const broomTarget = this.renderer.getFtueTarget("broom", []);
+      if (broomTarget) {
+        this.showFtueStep(
+          "ch2_broom",
+          "🧹 Chapter 2 Twist: Sweeping Broom & Buried Boxes",
+          `Pastry Boxes are buried under clutter! <b>Tap this Sweeping Broom</b> to shuffle &amp; flip the surrounding pile to the top for 0 Bank slots!`,
+          broomTarget
+        );
+      }
     } else if (bp.twistType === "autumn_leaves") {
-      // Chapter 3 Step 1: Interactive tap on a real Autumn Leaf Pile!
+      // Chapter 3 Step 1: Spotlight Autumn Leaf Pile #0 hiding a Golden Key right underneath!
       const leafTarget = this.renderer.getFtueTarget("leaf_pile", []);
       if (leafTarget) {
         this.showFtueStep(
           "ch3_leaf",
-          "🍂 Chapter 3 Twist 1: Autumn Leaf Piles",
-          `Last night's gust buried stacks under autumn leaves! <b>Tap this leaf pile</b> to sweep it away for free (0 Bank cost)!`,
+          "🍂 Chapter 3 Twist 1: Sweep Autumn Leaves",
+          `Gust-blown leaves hid clutter &amp; Golden Keys underneath! <b>Tap this leaf pile</b> to sweep it away for free!`,
           leafTarget
         );
       }
@@ -1265,39 +1280,41 @@ export class AppController {
           this.idleSec = 0;
         }
       );
+    } else if (step === "ch2_broom") {
+      const crateTarget = this.renderer?.getFtueTarget("crate", []) ?? null;
+      if (crateTarget) {
+        this.showFtueStep(
+          "ch2_crate",
+          "🎁 Now Pop the Uncovered Pastry Box!",
+          `The Broom flipped the pile and uncovered this <b>${crateTarget.label}</b>! Tap it to pop it open and spill the hidden props inside!`,
+          crateTarget
+        );
+      } else {
+        this.clearFtue();
+        this.idleSec = 0;
+        this.showToast("🧹 Pile flipped! Dig out the buried Pastry Boxes & save Brooms for deep stacks!");
+      }
     } else if (step === "ch2_crate") {
       this.clearFtue();
       this.idleSec = 0;
-      this.showToast(`🎁 Popped! ${remaining} more Pastry Boxes are tucked around Bram's boulevard!`);
+      this.showToast(`🎁 Popped! ${remaining} more buried Pastry Boxes & 2 Brooms remain on the boulevard!`);
     } else if (step === "ch3_leaf") {
-      // Advance immediately to Chapter 3 Twist 2: Golden Key -> Locked Chest!
+      // Sweeping Leaf Pile #0 just uncovered Golden Key #0 directly underneath!
       const keyTarget = this.renderer?.getFtueTarget("key", []) ?? null;
       if (keyTarget) {
         this.showFtueStep(
           "ch3_key",
-          "🔑 Chapter 3 Twist 2: Hidden Keys & Lockboxes",
-          `Great sweep! Now <b>tap this glowing Golden Key</b> — keys unlock the Brass Festival Chests hiding clutter across the square!`,
+          "🔑 You Uncovered a Golden Key!",
+          `Nice sweep! <b>Tap this Golden Key</b> — keys unlock the Brass Festival Chests buried under clutter across the square (use 🧹 Brooms to flip deep stacks!).`,
           keyTarget
         );
       } else {
         this.clearFtue();
       }
     } else if (step === "ch3_key") {
-      const chestTarget = this.renderer?.getFtueTarget("lockbox", []) ?? null;
-      if (chestTarget) {
-        this.showFtueStep(
-          "ch3_lockbox",
-          "🔓 Unlock the Festival Chest!",
-          `You've got a <b>🔑 Key</b>! Now <b>tap this Locked Festival Chest</b> to pop the padlock and spill the hidden props inside!`,
-          chestTarget
-        );
-      } else {
-        this.clearFtue();
-      }
-    } else if (step === "ch3_lockbox") {
       this.clearFtue();
       this.idleSec = 0;
-      this.showToast("✨ Unlocked! Find the remaining Golden Key & sweep all leaf piles to clear the square!");
+      this.showToast("🔑 Key collected! Dig out a buried Locked Festival Chest (or use a 🧹 Broom) to unlock it!");
     }
   }
 

@@ -96,6 +96,39 @@ export class SoundFX {
     this.playTone(659.25, 987.77, 0.12, 0.08, "sine", 0.04);
   }
 
+  playBroomSweep(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    // Playful double bristle-whoosh + ascending wooden marimba flip!
+    const dur = 0.34;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const env = Math.sin(t * Math.PI) * (0.65 + 0.35 * Math.sin(t * Math.PI * 3));
+      ch[i] = (Math.random() * 2 - 1) * env * 0.42;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(950, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2800, ctx.currentTime + dur * 0.7);
+    filter.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + dur);
+    filter.Q.value = 1.2;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.26, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+    [440, 587.33, 783.99].forEach((f, idx) => {
+      this.playTone(f, f * 1.12, 0.13, 0.10, "triangle", 0.05 + idx * 0.055);
+    });
+  }
+
   playRelicFound(): void {
     [659.25, 830.61, 987.77, 1318.5, 1661.22].forEach((f, i) => {
       this.playTone(f, f * 1.015, 0.34, 0.13, "sine", i * 0.055);

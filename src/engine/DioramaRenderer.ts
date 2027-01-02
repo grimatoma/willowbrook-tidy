@@ -3,18 +3,21 @@ import type { CategoryDef, GeneratedLevel, ItemDef, SceneBlueprint, SimItem } fr
 import {
   createSimItem,
   hitTestWorldPoint,
+  rebuildSimTransform,
   recomputeAllOcclusion,
   recomputeUnderRemoved,
   SeededRNG,
 } from "./OcclusionEngine";
 import type { SpecialAssetBundle } from "./SpecialAssets";
 
-type SpecialKind = "prop" | "crate" | "leaf_pile" | "key" | "lockbox";
+type SpecialKind = "prop" | "crate" | "leaf_pile" | "key" | "lockbox" | "broom";
 
 interface VisualProp {
   sim: SimItem;
   kind: SpecialKind;
   group: THREE.Group;
+  shadowMesh: THREE.Mesh;
+  rimMesh: THREE.Mesh;
   frontMesh: THREE.Mesh;
   frontMat: THREE.MeshBasicMaterial;
   auraSprite?: THREE.Sprite;
@@ -84,9 +87,10 @@ export interface DirectionHint {
 
 export interface DioramaCallbacks {
   onItemPicked: (sim: SimItem, screenX: number, screenY: number) => void;
-  onItemBlocked: (sim: SimItem) => void;
+  onItemBlocked: (sim: SimItem, reasonLabel?: string, screenX?: number, screenY?: number) => void;
   onCrateOpened?: (crateUid: number, revealedCount: number, remainingCrates: number, screenX: number, screenY: number) => void;
   onLeafPileSwept?: (pileUid: number, remainingPiles: number, screenX: number, screenY: number) => void;
+  onBroomSwept?: (broomUid: number, flippedCount: number, remainingBrooms: number, screenX: number, screenY: number) => void;
   onKeyCollected?: (keyUid: number, screenX: number, screenY: number) => void;
   onChestUnlocked?: (chestUid: number, revealedCount: number, remainingChests: number, screenX: number, screenY: number) => void;
   onLockedChestRattled?: (chestUid: number, screenX: number, screenY: number) => void;
@@ -325,7 +329,8 @@ export class DioramaRenderer {
         }
       } else {
         if (vp.kind !== kind) continue;
-        if (kind === "key" && vp.sim.occlusionRatio > this.occlusionThreshold) continue;
+        // For FTUE targeting of unblocked items (broom, crate, key, lockbox), prefer unblocked!
+        if (kind !== "leaf_pile" && vp.sim.occlusionRatio > this.occlusionThreshold) continue;
         const score = -Math.abs(vp.sim.x);
         if (score > bestScore) {
           bestScore = score;
@@ -430,19 +435,21 @@ export class DioramaRenderer {
     };
   }
 
-  getSpecialCounts(): { crates: number; leaves: number; chests: number; keys: number } {
+  getSpecialCounts(): { crates: number; leaves: number; chests: number; keys: number; brooms: number } {
     let crates = 0;
     let leaves = 0;
     let chests = 0;
     let keys = 0;
+    let brooms = 0;
     for (const vp of this.propsByUid.values()) {
       if (!vp.sim.active) continue;
       if (vp.kind === "crate") crates++;
       else if (vp.kind === "leaf_pile") leaves++;
       else if (vp.kind === "lockbox") chests++;
       else if (vp.kind === "key") keys++;
+      else if (vp.kind === "broom") brooms++;
     }
-    return { crates, leaves, chests, keys };
+    return { crates, leaves, chests, keys, brooms };
   }
 
   async loadLevel(
@@ -476,7 +483,8 @@ export class DioramaRenderer {
       loadPromises.push(
         this.loadTexture(specials.twistsSheetUrl),
         this.loadTexture(specials.relicsSheetUrl),
-        this.loadTexture(specials.lockboxSheetUrl)
+        this.loadTexture(specials.lockboxSheetUrl),
+        this.loadTexture(specials.broomSheetUrl)
       );
     }
     await Promise.all(loadPromises);
@@ -522,28 +530,109 @@ export class DioramaRenderer {
       this.beforeSnapshotGroup.add(snapMesh);
     }
 
-    // 3. Inject Chapter-Specific Interactive Twists (preserving 100% Par-5 solvability!)
+    // 3. Inject Chapter-Specific Interactive Twists:
+    //    - Containers (Pastry Boxes & Locked Chests) are genuinely BURIED UNDER CLUTTER so you
+    //      have to dig off top items or sweep a Broom to uncover them!
+    //    - Sweeping Brooms shuffle & flip local piles for 0 Bank slots!
     if (specials) {
       const rng = new SeededRNG(level.seedUsed ^ 0x51a7c3);
       let nextUid = 10000;
       let maxStackZ = asc.length > 0 ? asc[asc.length - 1].stackZ : 100;
+      let maxRankNow = maxRank;
+
+      // Helper: place a container genuinely buried beneath 2-3 local clutter items!
+      const buryUnderLocalClutter = (
+        cx: number,
+        cy: number,
+        excludeUids: Set<number>,
+        desiredCoverCount = 3
+      ): number => {
+        const nearby = this.simItems
+          .filter(
+            (s) =>
+              s.active &&
+              !excludeUids.has(s.uid) &&
+              Math.hypot(s.x - cx, s.y - cy) < 280
+          )
+          .sort((a, b) => b.stackZ - a.stackZ);
+
+        if (nearby.length === 0) return Math.max(10, Math.floor(maxStackZ * 0.4));
+
+        // Gently pull the top 2-3 nearby cover props slightly closer over (cx, cy) so the
+        // buried container genuinely achieves ~40-65% real opaque occlusion!
+        const coverCount = Math.min(desiredCoverCount, nearby.length);
+        for (let k = 0; k < coverCount; k++) {
+          const cov = nearby[k];
+          const dx = cov.x - cx;
+          const dy = cov.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 85) {
+            const pull = 0.56;
+            cov.x = cx + dx * pull;
+            cov.y = cy + dy * pull;
+            rebuildSimTransform(cov);
+            const cvp = this.propsByUid.get(cov.uid);
+            if (cvp) {
+              cvp.baseX = cov.x;
+              cvp.baseY = -cov.y;
+              cvp.fromX = cvp.baseX;
+              cvp.fromY = cvp.baseY;
+            }
+          }
+        }
+
+        const anchorCover = nearby[Math.min(coverCount - 1, nearby.length - 1)];
+        return Math.max(1, anchorCover.stackZ - 1);
+      };
+
+      const spawnBroom = async (bx: number, by: number, stackZ: number, delay: number) => {
+        const broomTex = await this.loadTexture(specials.broomSheetUrl);
+        maxRankNow += 1;
+        const broomSim = createSimItem(
+          nextUid++,
+          specials.broom,
+          bx,
+          by,
+          rng.range(-0.22, 0.22),
+          bp.clutterScale * 1.15,
+          stackZ,
+          2
+        );
+        this.simItems.push(broomSim);
+        const vp = this.createVisualProp(broomSim, broomTex, maxRankNow, "broom", true);
+        vp.popAnim = 0;
+        vp.popDelay = delay;
+        this.clutterGroup.add(vp.group);
+        this.propsByUid.set(broomSim.uid, vp);
+        return broomSim;
+      };
 
       if (bp.twistType === "pastry_crates") {
-        // Chapter 2 Twist: 4 Sealed Pastry Boxes & Cake Cloches hiding 3-4 boulevard props each!
+        // Chapter 2 Twist:
+        // (a) 4 BURIED Sealed Pastry Boxes / Cake Cloches (under 2-3 clutter items each!)
+        // (b) 3 Sweeping Brooms to shuffle & flip buried areas for 0 Bank slots!
         const twistsTex = await this.loadTexture(specials.twistsSheetUrl);
-        const targetNormXs = [-0.30, -0.06, 0.14, 0.34];
+        const targetNormXs = [-0.04, -0.30, 0.16, 0.34];
         const claimed = new Set<number>();
+        const cratePositions: Array<{ x: number; y: number }> = [];
 
         for (let ci = 0; ci < targetNormXs.length; ci++) {
           const targetX = targetNormXs[ci] * bp.dioramaWorldSize.x;
-          // Find 3-4 nearby floor items (y > 0 so we don't scoop items off the upper counter!)
           const candidates = this.simItems
-            .filter((s) => !claimed.has(s.uid) && s.y > -bp.dioramaWorldSize.y * 0.05)
-            .sort((a, b) => Math.hypot(a.x - targetX, a.y - 120) - Math.hypot(b.x - targetX, b.y - 120));
+            .filter((s) => s.active && !claimed.has(s.uid) && s.y > -bp.dioramaWorldSize.y * 0.02)
+            .sort((a, b) => Math.hypot(a.x - targetX, a.y - 130) - Math.hypot(b.x - targetX, b.y - 130));
 
-          const groupCount = Math.min(4, candidates.length);
-          if (groupCount < 3) continue;
-          const hidden = candidates.slice(0, groupCount);
+          // Pick 3 distinct-category items so we never lock away an entire active quest
+          const hidden: SimItem[] = [];
+          const usedCats = new Set<string>();
+          for (const cand of candidates) {
+            if (hidden.length >= 3) break;
+            if (usedCats.has(cand.categoryId) && candidates.length > 6) continue;
+            usedCats.add(cand.categoryId);
+            hidden.push(cand);
+          }
+          if (hidden.length < 3) continue;
+
           let cx = 0;
           let cy = 0;
           for (const h of hidden) {
@@ -557,47 +646,65 @@ export class DioramaRenderer {
           cx /= hidden.length;
           cy /= hidden.length;
 
+          const buriedZ = buryUnderLocalClutter(cx, cy, claimed, 3);
           const def = ci % 2 === 0 ? specials.pastryBox : specials.cakeCloche;
-          maxStackZ += 12;
-          maxRank += 1;
+          maxRankNow += 1;
           const crateSim = createSimItem(
             nextUid++,
             def,
             cx,
             cy,
             rng.range(-0.08, 0.08),
-            bp.clutterScale * 1.18,
-            maxStackZ,
-            1
+            bp.clutterScale * 1.16,
+            buriedZ,
+            0
           );
           this.simItems.push(crateSim);
-          const vp = this.createVisualProp(crateSim, twistsTex, maxRank, "crate", true);
+          const vp = this.createVisualProp(crateSim, twistsTex, maxRankNow, "crate", true);
           vp.hiddenUids = hidden.map((h) => h.uid);
           vp.popAnim = 0;
-          vp.popDelay = 0.25 + ci * 0.05;
+          vp.popDelay = 0.22 + ci * 0.05;
           this.clutterGroup.add(vp.group);
           this.propsByUid.set(crateSim.uid, vp);
+          cratePositions.push({ x: cx, y: cy });
         }
+
+        // Spawn 3 Sweeping Brooms (Broom #0 sits unblocked right beside Buried Crate #0 for FTUE!)
+        if (cratePositions.length > 0) {
+          maxStackZ += 16;
+          await spawnBroom(cratePositions[0].x + 150, cratePositions[0].y + 30, maxStackZ, 0.34);
+        }
+        maxStackZ += 14;
+        await spawnBroom(-0.34 * bp.dioramaWorldSize.x, 0.16 * bp.dioramaWorldSize.y, maxStackZ, 0.38);
+        maxStackZ += 14;
+        await spawnBroom(0.32 * bp.dioramaWorldSize.x, 0.12 * bp.dioramaWorldSize.y, maxStackZ, 0.42);
       } else if (bp.twistType === "autumn_leaves") {
         // Chapter 3 Twist:
-        // (a) 4 Gust-Blown Autumn Leaf Piles covering dense stacks (free tap-to-sweep!)
-        // (b) 2 Locked Brass Festival Chests (hiding 4 items each) + 2 Golden Festival Keys hidden elsewhere!
+        // (a) 2 BURIED Locked Brass Festival Chests (under real clutter!)
+        // (b) 2 Hidden Golden Keys tucked directly under Autumn Leaf Piles!
+        // (c) 4 Autumn Leaf Piles + 2 Sweeping Brooms to flip deep stacks!
         const twistsTex = await this.loadTexture(specials.twistsSheetUrl);
         const lockboxTex = await this.loadTexture(specials.lockboxSheetUrl);
         const relicsTex = await this.loadTexture(specials.relicsSheetUrl);
-
         const claimed = new Set<number>();
 
-        // 1. Place 2 Locked Chests (West & East Promenade)
-        const chestNormXs = [-0.28, 0.28];
+        // 1. Place 2 BURIED Locked Chests (West & East Promenade)
+        const chestNormXs = [-0.27, 0.27];
         for (let ci = 0; ci < chestNormXs.length; ci++) {
           const targetX = chestNormXs[ci] * bp.dioramaWorldSize.x;
           const candidates = this.simItems
-            .filter((s) => !claimed.has(s.uid) && s.y > -bp.dioramaWorldSize.y * 0.06)
+            .filter((s) => s.active && !claimed.has(s.uid) && s.y > -bp.dioramaWorldSize.y * 0.04)
             .sort((a, b) => Math.hypot(a.x - targetX, a.y - 160) - Math.hypot(b.x - targetX, b.y - 160));
-          const groupCount = Math.min(4, candidates.length);
-          if (groupCount < 3) continue;
-          const hidden = candidates.slice(0, groupCount);
+          const hidden: SimItem[] = [];
+          const usedCats = new Set<string>();
+          for (const cand of candidates) {
+            if (hidden.length >= 4) break;
+            if (usedCats.has(cand.categoryId) && candidates.length > 8) continue;
+            usedCats.add(cand.categoryId);
+            hidden.push(cand);
+          }
+          if (hidden.length < 3) continue;
+
           let cx = 0;
           let cy = 0;
           for (const h of hidden) {
@@ -611,89 +718,102 @@ export class DioramaRenderer {
           cx /= hidden.length;
           cy /= hidden.length;
 
-          maxStackZ += 12;
-          maxRank += 1;
+          const buriedZ = buryUnderLocalClutter(cx, cy, claimed, 3);
+          maxRankNow += 1;
           const chestSim = createSimItem(
             nextUid++,
             specials.lockbox,
             cx,
             cy,
             rng.range(-0.06, 0.06),
-            bp.clutterScale * 1.24,
-            maxStackZ,
-            1
+            bp.clutterScale * 1.22,
+            buriedZ,
+            0
           );
           this.simItems.push(chestSim);
-          const vp = this.createVisualProp(chestSim, lockboxTex, maxRank, "lockbox", true);
+          const vp = this.createVisualProp(chestSim, lockboxTex, maxRankNow, "lockbox", true);
           vp.hiddenUids = hidden.map((h) => h.uid);
           vp.popAnim = 0;
-          vp.popDelay = 0.28 + ci * 0.06;
+          vp.popDelay = 0.25 + ci * 0.06;
           this.clutterGroup.add(vp.group);
           this.propsByUid.set(chestSim.uid, vp);
         }
 
-        // 2. Place 2 Hidden Golden Festival Keys on OPPOSITE sides of the square (accessible & glowing!)
+        // 2. Place 2 Hidden Golden Keys tucked directly under Leaf Piles #0 & #1!
         const keyCoords: Array<[number, number]> = [
-          [0.06 * bp.dioramaWorldSize.x, 0.14 * bp.dioramaWorldSize.y], // Center-East (first FTUE key!)
-          [-0.36 * bp.dioramaWorldSize.x, 0.24 * bp.dioramaWorldSize.y], // Far West promenade
+          [-0.04 * bp.dioramaWorldSize.x, 0.12 * bp.dioramaWorldSize.y], // Center (under FTUE Leaf Pile #0!)
+          [0.35 * bp.dioramaWorldSize.x, 0.22 * bp.dioramaWorldSize.y],  // Far East (under Leaf Pile #1!)
         ];
+        const keyPositions: Array<{ x: number; y: number; z: number }> = [];
         for (let ki = 0; ki < keyCoords.length; ki++) {
           const [kx, ky] = keyCoords[ki];
-          maxStackZ += 10;
-          maxRank += 1;
+          const px = kx + rng.range(-35, 35);
+          const py = ky + rng.range(-25, 25);
+          maxStackZ += 8;
+          maxRankNow += 1;
           const keySim = createSimItem(
             nextUid++,
             specials.goldenKey,
-            kx + rng.range(-70, 70),
-            ky + rng.range(-45, 45),
-            rng.range(-0.35, 0.35),
-            bp.clutterScale * 0.96,
+            px,
+            py,
+            rng.range(-0.28, 0.28),
+            bp.clutterScale * 0.98,
             maxStackZ,
             1
           );
           this.simItems.push(keySim);
-          const vp = this.createVisualProp(keySim, relicsTex, maxRank, "key", true);
+          const vp = this.createVisualProp(keySim, relicsTex, maxRankNow, "key", true);
           vp.popAnim = 0;
-          vp.popDelay = 0.32 + ki * 0.06;
+          vp.popDelay = 0.28 + ki * 0.05;
           this.clutterGroup.add(vp.group);
           this.propsByUid.set(keySim.uid, vp);
+          keyPositions.push({ x: px, y: py, z: maxStackZ });
         }
 
-        // 3. Place 4 Autumn Leaf Piles right on top of dense floor stacks (genuine opaque blockers!)
-        const leafNormXs = [-0.08, -0.35, 0.18, 0.38];
-        for (let li = 0; li < leafNormXs.length; li++) {
-          const targetX = leafNormXs[li] * bp.dioramaWorldSize.x;
-          const targetY = (li % 2 === 0 ? 0.10 : 0.24) * bp.dioramaWorldSize.y;
+        // 3. Place 4 Autumn Leaf Piles — #0 & #1 directly blanket Golden Keys #0 & #1!
+        const leafSpots: Array<[number, number]> = [
+          [keyPositions[0].x, keyPositions[0].y],
+          [keyPositions[1].x, keyPositions[1].y],
+          [-0.36 * bp.dioramaWorldSize.x, 0.24 * bp.dioramaWorldSize.y],
+          [0.14 * bp.dioramaWorldSize.x, 0.26 * bp.dioramaWorldSize.y],
+        ];
+        for (let li = 0; li < leafSpots.length; li++) {
+          const [lx, ly] = leafSpots[li];
           const def = li % 2 === 0 ? specials.leafPileA : specials.leafPileB;
-          maxStackZ += 14;
-          maxRank += 1;
+          maxStackZ += 16;
+          maxRankNow += 1;
           const leafSim = createSimItem(
             nextUid++,
             def,
-            targetX + rng.range(-55, 55),
-            targetY + rng.range(-40, 40),
-            rng.range(-0.3, 0.3),
+            lx,
+            ly,
+            rng.range(-0.25, 0.25),
             bp.clutterScale * 1.48,
             maxStackZ,
             2
           );
           this.simItems.push(leafSim);
-          const vp = this.createVisualProp(leafSim, twistsTex, maxRank, "leaf_pile", false);
+          const vp = this.createVisualProp(leafSim, twistsTex, maxRankNow, "leaf_pile", false);
           vp.popAnim = 0;
           vp.popDelay = 0.34 + li * 0.05;
           this.clutterGroup.add(vp.group);
           this.propsByUid.set(leafSim.uid, vp);
         }
+
+        // 4. Place 2 Sweeping Brooms near the West & East buried chests!
+        maxStackZ += 16;
+        await spawnBroom(-0.18 * bp.dioramaWorldSize.x, 0.24 * bp.dioramaWorldSize.y, maxStackZ, 0.40);
+        maxStackZ += 14;
+        await spawnBroom(0.20 * bp.dioramaWorldSize.x, 0.14 * bp.dioramaWorldSize.y, maxStackZ, 0.44);
       }
     }
 
-    // 4. Compute initial exact opaque-pixel occlusion (including Autumn Leaf Piles!)
+    // 4. Synchronize all visual Z depths & renderOrders with stackZ, then compute exact occlusion!
+    this.syncAllVisualZOrdering();
     recomputeAllOcclusion(this.simItems);
     for (const vp of this.propsByUid.values()) {
       this.updatePropVisualState(vp, true);
     }
-
-    this.descSimItems = [...this.simItems].sort((a, b) => b.stackZ - a.stackZ);
 
     this.buildDebugZones(bp);
     this.spawnAmbientAtmosphere(bp);
@@ -803,6 +923,8 @@ export class DioramaRenderer {
       sim,
       kind,
       group,
+      shadowMesh,
+      rimMesh,
       frontMesh,
       frontMat,
       auraSprite,
@@ -1221,18 +1343,34 @@ export class DioramaRenderer {
     this.callbacks.onCameraMoved?.();
   }
 
+  private syncAllVisualZOrdering(): void {
+    const asc = [...this.simItems].sort((a, b) => a.stackZ - b.stackZ);
+    for (let rank = 0; rank < asc.length; rank++) {
+      const vp = this.propsByUid.get(asc[rank].uid);
+      if (!vp) continue;
+      vp.baseZ = 2.0 + rank * 0.25;
+      vp.shadowMesh.renderOrder = rank * 3;
+      vp.rimMesh.renderOrder = rank * 3 + 1;
+      vp.frontMesh.renderOrder = rank * 3 + 2;
+      if (vp.auraSprite) {
+        vp.auraSprite.renderOrder = rank * 3 - 1;
+      }
+    }
+    this.descSimItems = [...this.simItems].sort((a, b) => b.stackZ - a.stackZ);
+  }
+
   private updatePropVisualState(vp: VisualProp, instant: boolean): void {
+    // Only Autumn Leaf Piles sit on the top surface; Pastry Boxes, Chests, Keys, Brooms & Props
+    // ALL obey exact opaque-pixel occlusion so buried obstacles genuinely have to be uncovered!
     const blocked =
-      vp.kind === "crate" || vp.kind === "leaf_pile" || vp.kind === "lockbox"
-        ? false
-        : vp.sim.occlusionRatio > this.occlusionThreshold;
+      vp.kind === "leaf_pile" ? false : vp.sim.occlusionRatio > this.occlusionThreshold;
     vp.targetTint.copy(blocked ? COLOR_BURIED : COLOR_BRIGHT);
     if (instant) {
       vp.currentTint.copy(vp.targetTint);
       vp.frontMat.color.copy(vp.currentTint);
     }
     if (vp.debugEl) {
-      if (this.showDebug && vp.sim.active && vp.group.visible && vp.kind === "prop") {
+      if (this.showDebug && vp.sim.active && vp.group.visible && vp.kind !== "leaf_pile") {
         const pct = Math.round(vp.sim.occlusionRatio * 100);
         vp.debugEl.textContent = `${pct}%`;
         vp.debugEl.classList.toggle("blocked", blocked);
@@ -1306,6 +1444,88 @@ export class DioramaRenderer {
     }
   }
 
+  private triggerBroomAreaShuffle(broomVp: VisualProp): number {
+    const bx = broomVp.sim.x;
+    const by = broomVp.sim.y;
+    const radius = 450;
+
+    // 1. Also sweep away any Autumn Leaf Piles right next to the broom!
+    for (const vp of Array.from(this.propsByUid.values())) {
+      if (vp.kind === "leaf_pile" && vp.sim.active && Math.hypot(vp.sim.x - bx, vp.sim.y - by) < 320) {
+        this.spawnBurst(vp.baseX, vp.baseY, "leaves");
+        this.removeVisualProp(vp);
+      }
+    }
+
+    // 2. Gather local clutter + buried containers/keys within the broom's sweep circle!
+    const localVps: VisualProp[] = [];
+    for (const vp of this.propsByUid.values()) {
+      if (!vp.sim.active || !vp.group.visible || vp.sim.uid === broomVp.sim.uid) continue;
+      if (vp.kind === "leaf_pile" || vp.kind === "broom") continue;
+      const dist = Math.hypot(vp.sim.x - bx, vp.sim.y - by);
+      if (dist <= radius) {
+        localVps.push(vp);
+      }
+    }
+
+    this.spawnBurst(broomVp.baseX, broomVp.baseY, "puff");
+    this.spawnBurst(broomVp.baseX, broomVp.baseY, "star");
+    this.spawnBurst(broomVp.baseX - 110, broomVp.baseY + 25, "puff");
+    this.spawnBurst(broomVp.baseX + 110, broomVp.baseY - 25, "puff");
+    this.removeVisualProp(broomVp);
+
+    if (localVps.length >= 2 && this.blueprint) {
+      // Collect existing stackZ slots and reassign so deeply BURIED items & buried boxes/keys
+      // flip straight to the TOP of the local stack while old top blockers drop underneath!
+      const zSlots = localVps.map((vp) => vp.sim.stackZ).sort((a, b) => a - b);
+      const ranked = [...localVps].sort((a, b) => {
+        const aBoost =
+          (a.kind === "crate" || a.kind === "lockbox" || a.kind === "key" ? 0.55 : 0) +
+          (this.activeQuestCatIds.has(a.sim.categoryId) ? 0.35 : 0);
+        const bBoost =
+          (b.kind === "crate" || b.kind === "lockbox" || b.kind === "key" ? 0.55 : 0) +
+          (this.activeQuestCatIds.has(b.sim.categoryId) ? 0.35 : 0);
+        return a.sim.occlusionRatio + aBoost - (b.sim.occlusionRatio + bBoost);
+      });
+
+      const hw = this.blueprint.dioramaWorldSize.x * 0.45;
+      const minY = -this.blueprint.dioramaWorldSize.y * 0.10;
+      const maxY = this.blueprint.dioramaWorldSize.y * 0.43;
+
+      for (let i = 0; i < ranked.length; i++) {
+        const vp = ranked[i];
+        const wasBuried = vp.sim.occlusionRatio > this.occlusionThreshold;
+        vp.sim.stackZ = zSlots[i];
+
+        // Playful local brush-scatter nudge (gentle enough to stay inside the floor, lively enough to expose hidden edges!)
+        const oldX = vp.baseX;
+        const oldY = vp.baseY;
+        const angle = Math.atan2(vp.sim.y - by, vp.sim.x - bx) + (Math.random() - 0.5) * 1.1;
+        const push = 35 + Math.random() * 58;
+        vp.sim.x = THREE.MathUtils.clamp(vp.sim.x + Math.cos(angle) * push, -hw, hw);
+        vp.sim.y = THREE.MathUtils.clamp(vp.sim.y + Math.sin(angle) * push * 0.7, minY, maxY);
+        rebuildSimTransform(vp.sim);
+
+        vp.fromX = oldX;
+        vp.fromY = oldY;
+        vp.baseX = vp.sim.x;
+        vp.baseY = -vp.sim.y;
+        vp.popAnim = 0;
+        vp.popDelay = (i / Math.max(1, ranked.length)) * 0.12;
+        if (wasBuried || vp.kind === "crate" || vp.kind === "lockbox") {
+          vp.glimmerTime = 0.75;
+        }
+      }
+    }
+
+    this.syncAllVisualZOrdering();
+    recomputeAllOcclusion(this.simItems);
+    for (const vp of this.propsByUid.values()) {
+      this.updatePropVisualState(vp, false);
+    }
+    return localVps.length;
+  }
+
   private tryPickAtClientPoint(clientX: number, clientY: number): void {
     if (!this.inputEnabled || this.victoryMode) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -1322,7 +1542,6 @@ export class DioramaRenderer {
     const chosen = this.propsByUid.get(hitSim.uid);
     if (!chosen) return;
 
-    // During an interactive FTUE guided step, only tapping the spotlighted target fires!
     if (this.ftueFilter) {
       if (chosen.kind !== this.ftueFilter.kind || chosen.sim.uid !== this.ftueFilter.uid) {
         chosen.wiggleTime = 0.2;
@@ -1332,8 +1551,33 @@ export class DioramaRenderer {
 
     const screenPt = this.projectWorldToClient(chosen.group.position);
 
-    // 1. Chapter 2 Sealed Pastry Box / Cake Cloche
+    const pulseBlockersAndReject = (reason?: string) => {
+      chosen.wiggleTime = 0.28;
+      for (const buid of hitSim.blockingUids) {
+        const bvp = this.propsByUid.get(buid);
+        if (bvp && bvp.sim.active) bvp.pulseTime = 0.36;
+      }
+      this.callbacks.onItemBlocked(hitSim, reason, screenPt.x, screenPt.y);
+    };
+
+    // 1. Sweeping Broom (Local Area Shuffler & Stack Flipper!)
+    if (chosen.kind === "broom") {
+      if (hitSim.occlusionRatio > this.occlusionThreshold) {
+        pulseBlockersAndReject("Uncover the Broom first!");
+        return;
+      }
+      const flipped = this.triggerBroomAreaShuffle(chosen);
+      const rem = this.getSpecialCounts().brooms;
+      this.callbacks.onBroomSwept?.(hitSim.uid, flipped, rem, screenPt.x, screenPt.y);
+      return;
+    }
+
+    // 2. Chapter 2 BURIED Sealed Pastry Box / Cake Cloche
     if (chosen.kind === "crate") {
+      if (hitSim.occlusionRatio > this.occlusionThreshold) {
+        pulseBlockersAndReject("Dig off top items or sweep a 🧹 Broom!");
+        return;
+      }
       this.spawnBurst(chosen.baseX, chosen.baseY, "confetti");
       const revealed = this.popContainerItems(chosen);
       const rem = this.getSpecialCounts().crates;
@@ -1341,7 +1585,7 @@ export class DioramaRenderer {
       return;
     }
 
-    // 2. Chapter 3 Gust-Blown Autumn Leaf Pile (free tap-to-sweep!)
+    // 3. Chapter 3 Gust-Blown Autumn Leaf Pile (always free tap-to-sweep!)
     if (chosen.kind === "leaf_pile") {
       this.spawnBurst(chosen.baseX, chosen.baseY, "leaves");
       this.removeVisualProp(chosen);
@@ -1351,8 +1595,12 @@ export class DioramaRenderer {
       return;
     }
 
-    // 3. Chapter 3 Locked Brass Festival Chest
+    // 4. Chapter 3 BURIED Locked Brass Festival Chest
     if (chosen.kind === "lockbox") {
+      if (hitSim.occlusionRatio > this.occlusionThreshold) {
+        pulseBlockersAndReject("Dig off top clutter first!");
+        return;
+      }
       if (this.keysHeld <= 0) {
         chosen.wiggleTime = 0.3;
         this.spawnBurst(chosen.baseX, chosen.baseY, "puff");
@@ -1367,15 +1615,10 @@ export class DioramaRenderer {
       return;
     }
 
-    // 4. Chapter 3 Golden Festival Key (respects opaque occlusion!)
+    // 5. Chapter 3 Golden Festival Key (buried under Autumn Leaf Piles / clutter!)
     if (chosen.kind === "key") {
       if (hitSim.occlusionRatio > this.occlusionThreshold) {
-        chosen.wiggleTime = 0.26;
-        for (const buid of hitSim.blockingUids) {
-          const bvp = this.propsByUid.get(buid);
-          if (bvp && bvp.sim.active) bvp.pulseTime = 0.36;
-        }
-        this.callbacks.onItemBlocked(hitSim);
+        pulseBlockersAndReject("Uncover the Key first!");
         return;
       }
       this.spawnBurst(chosen.baseX, chosen.baseY, "gold");
@@ -1385,14 +1628,9 @@ export class DioramaRenderer {
       return;
     }
 
-    // 5. Regular Hidden-Object Clutter Prop
+    // 6. Regular Hidden-Object Clutter Prop
     if (hitSim.occlusionRatio > this.occlusionThreshold) {
-      chosen.wiggleTime = 0.28;
-      for (const buid of hitSim.blockingUids) {
-        const bvp = this.propsByUid.get(buid);
-        if (bvp && bvp.sim.active) bvp.pulseTime = 0.36;
-      }
-      this.callbacks.onItemBlocked(hitSim);
+      pulseBlockersAndReject();
       return;
     }
 
@@ -1667,26 +1905,37 @@ export class DioramaRenderer {
         syMul *= 1 - squash;
       }
 
-      // 3. Gentle cozy breathing on unopened Crates, glowing Keys, & ready-to-unlock Chests
-      if (vp.kind === "crate") {
-        const b = Math.sin(this.clockSec * 2.8 + vp.sim.uid) * 0.025;
-        sxMul *= 1 + b;
-        syMul *= 1 - b * 0.6;
-      } else if (vp.kind === "lockbox") {
-        const ready = this.keysHeld > 0;
-        const amp = ready ? 0.05 : 0.018;
-        const speed = ready ? 5.2 : 2.2;
-        const b = Math.sin(this.clockSec * speed + vp.sim.uid) * amp;
+      // 3. Gentle cozy breathing on UNBLOCKED Crates, Brooms, glowing Keys, & ready-to-unlock Chests
+      const isUncovered = vp.sim.occlusionRatio <= this.occlusionThreshold;
+      if (vp.kind === "broom" && isUncovered) {
+        const b = Math.sin(this.clockSec * 3.4 + vp.sim.uid) * 0.032;
         sxMul *= 1 + b;
         syMul *= 1 - b * 0.5;
         if (vp.auraSprite) {
-          vp.auraSprite.material.opacity = ready ? 0.65 + 0.3 * Math.sin(this.clockSec * 6) : 0.25;
+          vp.auraSprite.material.opacity = 0.45 + 0.25 * Math.sin(this.clockSec * 4 + vp.sim.uid);
+        }
+      } else if (vp.kind === "crate") {
+        if (isUncovered) {
+          const b = Math.sin(this.clockSec * 2.8 + vp.sim.uid) * 0.028;
+          sxMul *= 1 + b;
+          syMul *= 1 - b * 0.6;
+        }
+        if (vp.auraSprite) vp.auraSprite.material.opacity = isUncovered ? 0.48 : 0.08;
+      } else if (vp.kind === "lockbox") {
+        const ready = isUncovered && this.keysHeld > 0;
+        const amp = ready ? 0.05 : isUncovered ? 0.018 : 0;
+        const speed = ready ? 5.2 : 2.2;
+        if (amp > 0) {
+          const b = Math.sin(this.clockSec * speed + vp.sim.uid) * amp;
+          sxMul *= 1 + b;
+          syMul *= 1 - b * 0.5;
+        }
+        if (vp.auraSprite) {
+          vp.auraSprite.material.opacity = ready ? 0.68 + 0.28 * Math.sin(this.clockSec * 6) : isUncovered ? 0.26 : 0.06;
         }
       } else if (vp.kind === "key" && vp.auraSprite) {
-        const exposed = vp.sim.occlusionRatio <= this.occlusionThreshold;
-        vp.auraSprite.material.opacity = exposed ? 0.58 + 0.36 * Math.sin(this.clockSec * 4.5 + vp.sim.uid) : 0.18;
-        const bob = exposed ? Math.sin(this.clockSec * 3.5 + vp.sim.uid) * 5 : 0;
-        py += bob;
+        vp.auraSprite.material.opacity = isUncovered ? 0.58 + 0.36 * Math.sin(this.clockSec * 4.5 + vp.sim.uid) : 0.14;
+        if (isUncovered) py += Math.sin(this.clockSec * 3.5 + vp.sim.uid) * 5;
       }
 
       // 4. Blocker highlight pulse & newly-uncovered active-quest glimmer hop!

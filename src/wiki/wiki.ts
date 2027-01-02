@@ -729,12 +729,13 @@ class WikiApp {
       const spGrid = document.createElement("div");
       spGrid.className = "item-grid";
       const spEntries: Array<{ def: ItemDef; sheet: string; tag: string }> = [
-        { def: this.specials.pastryBox, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Container" },
-        { def: this.specials.cakeCloche, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Container" },
+        { def: this.specials.broom, sheet: this.specials.broomSheetUrl, tag: "Ch 2 & 3 Shuffler" },
+        { def: this.specials.pastryBox, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Buried Box" },
+        { def: this.specials.cakeCloche, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Buried Box" },
         { def: this.specials.leafPileA, sheet: this.specials.twistsSheetUrl, tag: "Ch 3 Leaf Cover" },
         { def: this.specials.leafPileB, sheet: this.specials.twistsSheetUrl, tag: "Ch 3 Leaf Cover" },
-        { def: this.specials.goldenKey, sheet: this.specials.relicsSheetUrl, tag: "Ch 3 Key" },
-        { def: this.specials.lockbox, sheet: this.specials.lockboxSheetUrl, tag: "Ch 3 Lockbox" },
+        { def: this.specials.goldenKey, sheet: this.specials.relicsSheetUrl, tag: "Ch 3 Buried Key" },
+        { def: this.specials.lockbox, sheet: this.specials.lockboxSheetUrl, tag: "Ch 3 Buried Chest" },
       ];
       for (const e of spEntries) {
         const tile = document.createElement("div");
