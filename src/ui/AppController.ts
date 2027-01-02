@@ -22,7 +22,8 @@ import type {
   SimItem,
 } from "../data/types";
 import { generateValidatedLevel } from "../engine/ClutterGenerator";
-import { DioramaRenderer } from "../engine/DioramaRenderer";
+import { DioramaRenderer, type DirectionHint, type FtueTargetInfo } from "../engine/DioramaRenderer";
+import { loadSpecialAssets, type SpecialAssetBundle } from "../engine/SpecialAssets";
 import { createItemIconImg, getItemIconUrl } from "./SpritePreview";
 
 function golfColor(parScore: number): string {
@@ -42,6 +43,7 @@ export class AppController {
   private missions = new MissionManager();
 
   private categories = new Map<string, CategoryDef>();
+  private specials: SpecialAssetBundle | null = null;
   private scenes: SceneBlueprint[] = [];
 
   private unlockAllDemo = false;
@@ -55,7 +57,21 @@ export class AppController {
   private autoFlushing = false;
   private midpointShown = false;
   private elapsedSec = 0;
+  private idleSec = 0;
   private timerHandle = 0;
+
+  // Streak, Keys, Idle Hint & Interactive FTUE state
+  private currentStreak = 0;
+  private bestStreak = 0;
+  private keysHeld = 0;
+  private hintHideTimeout = 0;
+  private activeFtue: {
+    step: string;
+    target: FtueTargetInfo | null;
+    ringEl: HTMLDivElement;
+    cardEl: HTMLDivElement;
+    layerEl: HTMLDivElement;
+  } | null = null;
 
   // Live Gameplay DOM handles
   private fxLayer!: HTMLDivElement;
@@ -66,6 +82,11 @@ export class AppController {
   private navTimerEl!: HTMLSpanElement;
   private missionRowEl!: HTMLDivElement;
   private toastHostEl!: HTMLDivElement;
+  private streakBadgeEl!: HTMLDivElement;
+  private twistHudEl!: HTMLDivElement;
+  private edgeHintLeftEl!: HTMLButtonElement;
+  private edgeHintRightEl!: HTMLButtonElement;
+  private ftueHostEl!: HTMLDivElement;
   private bankMetaEl!: HTMLSpanElement;
   private golfPillEl!: HTMLSpanElement;
   private bankScrollEl!: HTMLDivElement;
@@ -96,11 +117,16 @@ export class AppController {
 
     const q = getCacheBustQuery();
     this.scenes = buildSceneBlueprints("./assets");
-    this.categories = await loadCategoryCatalog(async (catId) => {
-      const res = await fetch(`./assets/sprites/categories/${catId}.json${q}`);
-      if (!res.ok) throw new Error(`Failed to load ${catId}.json`);
-      return (await res.json()) as RawCategoryManifest;
-    }, "./assets");
+    const [cats, specs] = await Promise.all([
+      loadCategoryCatalog(async (catId) => {
+        const res = await fetch(`./assets/sprites/categories/${catId}.json${q}`);
+        if (!res.ok) throw new Error(`Failed to load ${catId}.json`);
+        return (await res.json()) as RawCategoryManifest;
+      }, "./assets"),
+      loadSpecialAssets("./assets").catch(() => null),
+    ]);
+    this.categories = cats;
+    this.specials = specs;
 
     this.showTownMap();
   }
@@ -333,6 +359,35 @@ export class AppController {
     this.toastHostEl.className = "toast-host";
     playfield.appendChild(this.toastHostEl);
 
+    // Floating cozy Streak pill (top-left of playfield) & Chapter Twist / Keys pill (top-right)
+    this.streakBadgeEl = document.createElement("div");
+    this.streakBadgeEl.className = "streak-badge";
+    this.streakBadgeEl.style.display = "none";
+    playfield.appendChild(this.streakBadgeEl);
+
+    this.twistHudEl = document.createElement("div");
+    this.twistHudEl.className = "twist-hud-pill";
+    this.twistHudEl.style.display = "none";
+    playfield.appendChild(this.twistHudEl);
+
+    // Pulsing directional edge hint arrows (triggered after gentle quest wiggle!)
+    this.edgeHintLeftEl = document.createElement("button");
+    this.edgeHintLeftEl.type = "button";
+    this.edgeHintLeftEl.className = "edge-hint-arrow left";
+    this.edgeHintLeftEl.style.display = "none";
+    playfield.appendChild(this.edgeHintLeftEl);
+
+    this.edgeHintRightEl = document.createElement("button");
+    this.edgeHintRightEl.type = "button";
+    this.edgeHintRightEl.className = "edge-hint-arrow right";
+    this.edgeHintRightEl.style.display = "none";
+    playfield.appendChild(this.edgeHintRightEl);
+
+    // Interactive FTUE spotlight overlay inside playfield
+    this.ftueHostEl = document.createElement("div");
+    this.ftueHostEl.className = "ftue-host";
+    playfield.appendChild(this.ftueHostEl);
+
     const camControls = document.createElement("div");
     camControls.className = "cam-controls";
 
@@ -420,8 +475,60 @@ export class AppController {
         this.sfx.playBlocked();
         this.sfx.vibrate(18);
       },
+      onCrateOpened: (uid, revealed, rem, sx, sy) => {
+        this.idleSec = 0;
+        this.hideEdgeHints();
+        this.sfx.playCratePop();
+        this.sfx.vibrate(20);
+        this.spawnFloatingPop(`🎁 +${revealed} Props!`, sx, sy, "#d97a2b");
+        this.updateTwistHud();
+        this.handleFtueActionCompleted("crate", uid, rem);
+      },
+      onLeafPileSwept: (uid, rem, sx, sy) => {
+        this.idleSec = 0;
+        this.hideEdgeHints();
+        this.sfx.playLeafSweep();
+        this.sfx.vibrate(14);
+        this.spawnFloatingPop("🍂 Swept!", sx, sy, "#d97a2b");
+        this.updateTwistHud();
+        this.handleFtueActionCompleted("leaf_pile", uid, rem);
+      },
+      onKeyCollected: (uid, sx, sy) => {
+        this.idleSec = 0;
+        this.hideEdgeHints();
+        this.keysHeld++;
+        this.renderer?.setKeysHeld(this.keysHeld);
+        this.sfx.playRelicFound();
+        this.sfx.vibrate(22);
+        this.spawnFloatingPop("🔑 Golden Key!", sx, sy, "#e0961e");
+        this.updateTwistHud();
+        if (!this.activeFtue) {
+          this.showToast("🔑 Key collected! Tap a Locked Festival Chest to pop it open!");
+        }
+        this.handleFtueActionCompleted("key", uid, 0);
+      },
+      onChestUnlocked: (uid, revealed, rem, sx, sy) => {
+        this.idleSec = 0;
+        this.hideEdgeHints();
+        this.keysHeld = Math.max(0, this.keysHeld - 1);
+        this.renderer?.setKeysHeld(this.keysHeld);
+        this.sfx.playBoxComplete();
+        this.sfx.vibrate(26);
+        this.spawnFloatingPop(`🔓 Unlocked! +${revealed}`, sx, sy, "#4fa87b");
+        this.updateTwistHud();
+        this.handleFtueActionCompleted("lockbox", uid, rem);
+      },
+      onLockedChestRattled: (_uid, sx, sy) => {
+        this.sfx.playBlocked();
+        this.sfx.vibrate(20);
+        this.spawnFloatingPop("🔒 Needs a Golden Key!", sx, sy, "#c24b3a");
+        this.triggerKeyDirectionHint();
+      },
       onScrollChanged: (normCenter, visibleRatio) => {
         this.updatePanIndicator(normCenter, visibleRatio);
+      },
+      onCameraMoved: () => {
+        this.syncFtueSpotlightPosition();
       },
     });
 
@@ -439,6 +546,12 @@ export class AppController {
     this.autoFlushing = false;
     this.isPlaying = false;
     this.elapsedSec = 0;
+    this.idleSec = 0;
+    this.currentStreak = 0;
+    this.bestStreak = 0;
+    this.keysHeld = 0;
+    this.clearFtue();
+    this.hideEdgeHints();
     this.modalHostEl.innerHTML = "";
     this.victoryHostEl.innerHTML = "";
     this.toastHostEl.innerHTML = "";
@@ -466,6 +579,7 @@ export class AppController {
     this.navTitleEl.textContent = bp.title;
     this.updateProgressHud();
     this.updateTimerHud();
+    this.updateStreakHud();
     this.renderMissionCards();
     this.renderBankTray();
 
@@ -474,21 +588,18 @@ export class AppController {
       this.currentLevel,
       this.categories,
       settings.occlusionThreshold,
-      settings.debugOverlay
+      settings.debugOverlay,
+      this.specials ?? undefined
     );
+    this.syncActiveCatsToRenderer();
+    this.updateTwistHud();
 
-    if (!skipIntro && bp.introDialogue.length > 0) {
-      this.renderer?.setInputEnabled(false);
-      this.showDialogue(bp.introDialogue, () => {
-        this.isPlaying = true;
-        this.renderer?.setInputEnabled(true);
-        this.startTimer();
-      });
-    } else {
-      this.isPlaying = true;
-      this.renderer?.setInputEnabled(true);
-      this.startTimer();
-    }
+    // Always run interactive guided FTUE on chapter load (requested while testing twists!)
+    void skipIntro;
+    this.isPlaying = true;
+    this.renderer?.setInputEnabled(true);
+    this.startTimer();
+    this.beginChapterFtue(bp);
   }
 
   // ========================================================
@@ -496,20 +607,39 @@ export class AppController {
   // ========================================================
   private handleBoardItemPicked(sim: SimItem, screenX: number, screenY: number): void {
     if (!this.isPlaying || this.levelCleared || this.autoFlushing) return;
+    this.idleSec = 0;
+    this.hideEdgeHints();
 
     const missionIdx = this.missions.findActiveMissionIndex(sim.categoryId);
     const cat = this.categories.get(sim.categoryId);
 
     if (missionIdx !== -1) {
-      this.sfx.playPickMission();
+      this.currentStreak++;
+      if (this.currentStreak > this.bestStreak) this.bestStreak = this.currentStreak;
+      this.sfx.playPickMission(this.currentStreak);
+      if (this.currentStreak === 3 || (this.currentStreak >= 5 && this.currentStreak % 3 === 0)) {
+        this.sfx.playStreakMilestone();
+      }
       this.sfx.vibrate(12);
+      this.updateStreakHud();
+      this.spawnFloatingPop(
+        this.currentStreak >= 2 ? `🔥 ×${this.currentStreak}` : "+1",
+        screenX,
+        screenY,
+        this.currentStreak >= 3 ? "#e0961e" : "#4fa87b"
+      );
+
       const targetPt = this.getMissionCardCenter(missionIdx);
       if (cat) this.spawnFlyingSprite(sim.itemDef, cat.sheetUrl, screenX, screenY, targetPt.x, targetPt.y, 260);
 
       const { boxCompleted, allCompleted } = this.missions.recordDelivery(missionIdx);
       this.renderMissionCards();
+      this.bumpElement(this.missionCardEls[missionIdx], "land-bump");
       this.updateProgressHud();
       this.checkMidpointToast();
+
+      // Advance Ch1 interactive FTUE step if user just tapped the spotlighted matching prop!
+      this.handleFtueActionCompleted("prop", sim.uid, 0);
 
       if (boxCompleted) {
         this.sfx.playBoxComplete();
@@ -521,10 +651,13 @@ export class AppController {
         }
       }
     } else {
+      this.currentStreak = 0;
+      this.updateStreakHud();
       this.sfx.playPickBank();
       this.sfx.vibrate(12);
       const { slotIndex, overflowExpanded } = this.bank.addItem(sim.itemDef);
       this.renderBankTray();
+      this.bumpElement(this.bankSlotEls[slotIndex], "land-bump");
       if (overflowExpanded) {
         this.sfx.playOverflow();
         this.golfPillEl.classList.add("pop");
@@ -618,6 +751,11 @@ export class AppController {
   // ========================================================
   // HUD RENDERING
   // ========================================================
+  private syncActiveCatsToRenderer(): void {
+    const ids = this.missions.activeMissions.map((m) => m.categoryId);
+    this.renderer?.setActiveQuestCategories(ids);
+  }
+
   private renderMissionCards(): void {
     this.missionRowEl.innerHTML = "";
     this.missionCardEls = [];
@@ -626,7 +764,6 @@ export class AppController {
       const prevUid = this.lastMissionSlotUids[idx] ?? null;
 
       if (!m) {
-        // Keep a subtle completed placeholder so the remaining quest NEVER shifts!
         const placeholder = document.createElement("div");
         placeholder.className = "mission-card done-slot";
         placeholder.innerHTML = `<div class="mission-done-label">✓ All Sorted</div>`;
@@ -677,6 +814,39 @@ export class AppController {
       this.missionCardEls.push(card);
       this.lastMissionSlotUids[idx] = m.uid;
     });
+
+    // "Up Next" 1-Quest Lookahead Preview Pill (tap to peek its category items!)
+    const upNext = this.missions.peekNextMission();
+    if (upNext) {
+      const nextCat = this.categories.get(upNext.categoryId);
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "mission-next-pill";
+      pill.title = nextCat ? `Up Next: ${nextCat.displayName} (×${upNext.target})` : "Up Next";
+      pill.addEventListener("click", () => {
+        this.sfx.playUiTap();
+        this.openCategoryPeekModal(upNext.categoryId);
+      });
+
+      const lbl = document.createElement("span");
+      lbl.className = "next-pill-lbl";
+      lbl.textContent = "NEXT";
+
+      const body = document.createElement("div");
+      body.className = "next-pill-body";
+      if (nextCat && nextCat.items[0]) {
+        body.appendChild(createItemIconImg(nextCat.items[0], nextCat.sheetUrl, "next-pill-icon"));
+      }
+      const cnt = document.createElement("span");
+      cnt.className = "next-pill-cnt";
+      cnt.textContent = `×${upNext.target}`;
+      body.appendChild(cnt);
+
+      pill.append(lbl, body);
+      this.missionRowEl.appendChild(pill);
+    }
+
+    this.syncActiveCatsToRenderer();
   }
 
   private renderBankTray(): void {
@@ -747,6 +917,19 @@ export class AppController {
     }
   }
 
+  private showToast(msg: string): void {
+    const toast = document.createElement("div");
+    toast.className = "midpoint-toast";
+    toast.textContent = msg;
+    this.toastHostEl.innerHTML = "";
+    this.toastHostEl.appendChild(toast);
+    setTimeout(() => {
+      toast.style.transition = "opacity 0.4s ease";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 420);
+    }, 3000);
+  }
+
   private checkMidpointToast(): void {
     if (this.midpointShown || !this.currentBlueprint?.midpointToast) return;
     if (
@@ -754,16 +937,367 @@ export class AppController {
       this.missions.totalItemsCollected * 2 >= this.missions.totalItemsTarget
     ) {
       this.midpointShown = true;
-      const toast = document.createElement("div");
-      toast.className = "midpoint-toast";
-      toast.textContent = this.currentBlueprint.midpointToast;
-      this.toastHostEl.innerHTML = "";
-      this.toastHostEl.appendChild(toast);
-      setTimeout(() => {
-        toast.style.transition = "opacity 0.4s ease";
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 420);
-      }, 3400);
+      this.showToast(this.currentBlueprint.midpointToast);
+    }
+  }
+
+  private updateStreakHud(): void {
+    if (!this.streakBadgeEl) return;
+    if (this.currentStreak < 2) {
+      this.streakBadgeEl.style.display = "none";
+      return;
+    }
+    this.streakBadgeEl.style.display = "inline-flex";
+    this.streakBadgeEl.textContent = `🔥 ×${this.currentStreak} Streak`;
+    this.bumpElement(this.streakBadgeEl, "streak-pop");
+  }
+
+  private updateTwistHud(): void {
+    if (!this.twistHudEl || !this.renderer || !this.currentBlueprint) return;
+    const c = this.renderer.getSpecialCounts();
+    const parts: string[] = [];
+    if (this.currentBlueprint.twistType === "pastry_crates" && c.crates > 0) {
+      parts.push(`🎁 ${c.crates} Box${c.crates === 1 ? "" : "es"}`);
+    } else if (this.currentBlueprint.twistType === "autumn_leaves") {
+      if (c.leaves > 0) parts.push(`🍂 ${c.leaves}`);
+      if (c.chests > 0) parts.push(`🔒 ${c.chests}`);
+      if (c.chests > 0 || this.keysHeld > 0) {
+        parts.push(`🔑 ${this.keysHeld}`);
+      }
+    }
+    if (parts.length === 0) {
+      this.twistHudEl.style.display = "none";
+      return;
+    }
+    this.twistHudEl.style.display = "inline-flex";
+    this.twistHudEl.classList.toggle("has-key", this.keysHeld > 0);
+    this.twistHudEl.textContent = parts.join(" • ");
+  }
+
+  private bumpElement(el: HTMLElement | undefined, cls: string): void {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  private spawnFloatingPop(text: string, x: number, y: number, color: string): void {
+    const el = document.createElement("div");
+    el.className = "floating-pop";
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y - 18}px`;
+    el.style.color = color;
+    this.fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 820);
+  }
+
+  // ========================================================
+  // IDLE QUEST WIGGLE -> PULSING DIRECTIONAL EDGE ARROW
+  // ========================================================
+  private hideEdgeHints(): void {
+    if (this.hintHideTimeout) {
+      clearTimeout(this.hintHideTimeout);
+      this.hintHideTimeout = 0;
+    }
+    if (this.edgeHintLeftEl) this.edgeHintLeftEl.style.display = "none";
+    if (this.edgeHintRightEl) this.edgeHintRightEl.style.display = "none";
+  }
+
+  private showDirectionalArrow(
+    hint: DirectionHint,
+    label: string,
+    accentColor: string,
+    iconEl?: HTMLElement
+  ): void {
+    if (hint.dir !== "left" && hint.dir !== "right") return;
+    this.hideEdgeHints();
+
+    const btn = hint.dir === "left" ? this.edgeHintLeftEl : this.edgeHintRightEl;
+    btn.innerHTML = "";
+    btn.style.borderColor = accentColor;
+
+    const arrow = document.createElement("span");
+    arrow.className = "edge-arrow-glyph";
+    arrow.textContent = hint.dir === "left" ? "◀" : "▶";
+    arrow.style.color = accentColor;
+
+    const lbl = document.createElement("span");
+    lbl.className = "edge-arrow-lbl";
+    lbl.textContent = label;
+
+    if (hint.dir === "left") {
+      btn.append(arrow);
+      if (iconEl) btn.append(iconEl);
+      btn.append(lbl);
+    } else {
+      btn.append(lbl);
+      if (iconEl) btn.append(iconEl);
+      btn.append(arrow);
+    }
+
+    btn.onclick = () => {
+      this.sfx.playUiTap();
+      this.renderer?.panTowardBoardX(hint.boardX);
+      this.hideEdgeHints();
+      this.idleSec = 0;
+    };
+
+    btn.style.display = "inline-flex";
+    this.bumpElement(btn, "edge-pulse");
+    this.hintHideTimeout = window.setTimeout(() => this.hideEdgeHints(), 3800);
+  }
+
+  private triggerIdleQuestHint(): void {
+    if (!this.renderer || this.activeFtue || !this.isPlaying || this.levelCleared) return;
+
+    // Pick an active slot whose next target is off-screen left/right (or fallback to active slot)
+    let chosenIdx = -1;
+    let chosenHint: DirectionHint | null = null;
+    for (let i = 0; i < this.missions.slots.length; i++) {
+      const m = this.missions.slots[i];
+      if (!m) continue;
+      const hint = this.renderer.getCategoryViewportDirection(m.categoryId);
+      if (hint.dir === "left" || hint.dir === "right") {
+        chosenIdx = i;
+        chosenHint = hint;
+        break;
+      }
+      if (chosenIdx === -1 && hint.dir === "in_view") {
+        chosenIdx = i;
+        chosenHint = hint;
+      }
+    }
+    if (chosenIdx === -1 || !chosenHint) return;
+
+    const mission = this.missions.slots[chosenIdx];
+    const cardEl = this.missionCardEls[chosenIdx];
+    if (!mission || !cardEl) return;
+
+    // 1. Gentle playful wiggle of the Quest Card first!
+    this.sfx.playHintNudge();
+    this.bumpElement(cardEl, "quest-wiggle");
+
+    // 2. Right after the wiggle starts, pulse the directional edge arrow if off-screen!
+    if (chosenHint.dir === "left" || chosenHint.dir === "right") {
+      const cat = this.categories.get(mission.categoryId);
+      const hintCopy = chosenHint;
+      window.setTimeout(() => {
+        if (!this.isPlaying || this.levelCleared || this.activeFtue) return;
+        const icon =
+          cat && cat.items[0] ? createItemIconImg(cat.items[0], cat.sheetUrl, "edge-arrow-icon") : undefined;
+        this.showDirectionalArrow(
+          hintCopy,
+          cat ? cat.displayName : "Look here",
+          cat ? cat.accentColor : "#e57a6b",
+          icon
+        );
+      }, 320);
+    }
+  }
+
+  private triggerKeyDirectionHint(): void {
+    if (!this.renderer) return;
+    const hint = this.renderer.getKeyViewportDirection();
+    if (hint.dir === "left" || hint.dir === "right") {
+      const icon =
+        this.specials
+          ? createItemIconImg(this.specials.goldenKey, this.specials.relicsSheetUrl, "edge-arrow-icon")
+          : undefined;
+      this.showDirectionalArrow(hint, "Golden Key", "#e0961e", icon);
+    }
+  }
+
+  // ========================================================
+  // INTERACTIVE GUIDED FTUE (Runs on Every Load for Testing!)
+  // ========================================================
+  private clearFtue(): void {
+    this.renderer?.setFtueFilter(null, null);
+    if (this.activeFtue) {
+      this.activeFtue.layerEl.remove();
+      this.activeFtue = null;
+    }
+    if (this.ftueHostEl) this.ftueHostEl.innerHTML = "";
+  }
+
+  private syncFtueSpotlightPosition(): void {
+    if (!this.activeFtue || !this.activeFtue.target || !this.renderer) return;
+    const pt = this.renderer.projectBoardPointToClient(
+      this.activeFtue.target.boardX,
+      this.activeFtue.target.boardY
+    );
+    const hostRect = this.ftueHostEl.getBoundingClientRect();
+    const rx = pt.x - hostRect.left;
+    const ry = pt.y - hostRect.top;
+    this.activeFtue.ringEl.style.left = `${rx}px`;
+    this.activeFtue.ringEl.style.top = `${ry}px`;
+  }
+
+  private showFtueStep(
+    step: string,
+    title: string,
+    bodyHtml: string,
+    target: FtueTargetInfo | null,
+    ctaLabel?: string,
+    onCta?: () => void
+  ): void {
+    this.clearFtue();
+
+    const layer = document.createElement("div");
+    layer.className = "ftue-layer";
+
+    const ring = document.createElement("div");
+    ring.className = "ftue-spotlight-ring";
+    ring.style.display = target ? "block" : "none";
+    if (target) {
+      ring.innerHTML = `<div class="ftue-tap-hand">👆</div>`;
+    }
+    layer.appendChild(ring);
+
+    const card = document.createElement("div");
+    card.className = "sb-card ftue-coach-card";
+    card.innerHTML = `
+      <div class="ftue-coach-head">
+        <span class="ftue-coach-title">${title}</span>
+      </div>
+      <div class="ftue-coach-body">${bodyHtml}</div>
+    `;
+
+    const actions = document.createElement("div");
+    actions.className = "ftue-coach-actions";
+
+    const skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.className = "sb-btn secondary ftue-mini-btn";
+    skipBtn.textContent = "Skip Guide";
+    skipBtn.addEventListener("click", () => {
+      this.sfx.playUiTap();
+      this.clearFtue();
+      this.idleSec = 0;
+    });
+    actions.appendChild(skipBtn);
+
+    if (ctaLabel && onCta) {
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "sb-btn mint ftue-mini-btn";
+      okBtn.textContent = ctaLabel;
+      okBtn.addEventListener("click", () => {
+        this.sfx.playUiTap();
+        onCta();
+      });
+      actions.appendChild(okBtn);
+    }
+
+    card.appendChild(actions);
+    layer.appendChild(card);
+
+    this.ftueHostEl.innerHTML = "";
+    this.ftueHostEl.appendChild(layer);
+
+    this.activeFtue = { step, target, ringEl: ring, cardEl: card, layerEl: layer };
+
+    if (target && this.renderer) {
+      this.renderer.setFtueFilter(target.kind, target.uid);
+      this.renderer.focusBoardPoint(target.boardX, target.boardY, 1.0);
+      this.syncFtueSpotlightPosition();
+    } else {
+      this.renderer?.setFtueFilter(null, null);
+    }
+  }
+
+  private beginChapterFtue(bp: SceneBlueprint): void {
+    if (!this.renderer) return;
+
+    if (bp.twistType === "none") {
+      // Chapter 1: Interactive tap on a real unblocked matching item -> Up Next & Bank tip!
+      const activeCats = this.missions.activeMissions.map((m) => m.categoryId);
+      const target = this.renderer.getFtueTarget("prop", activeCats);
+      if (!target) return;
+      const catName =
+        (target.categoryId && this.categories.get(target.categoryId)?.displayName) || "your quest";
+      this.showFtueStep(
+        "ch1_pick",
+        "✨ Try It: Clear a Matching Item!",
+        `Tap the glowing <b>${target.label}</b> to send it straight to <b>${catName}</b> and start a 🔥 Streak!`,
+        target
+      );
+    } else if (bp.twistType === "pastry_crates") {
+      // Chapter 2: Interactive tap on a real Sealed Pastry Box!
+      const target = this.renderer.getFtueTarget("crate", []);
+      if (!target) return;
+      this.showFtueStep(
+        "ch2_crate",
+        "🎁 Chapter 2 Twist: Sealed Pastry Boxes",
+        `Bram's props are tucked inside ribbon-tied boxes &amp; cloches! <b>Tap this ${target.label}</b> to pop it open and spill the hidden items!`,
+        target
+      );
+    } else if (bp.twistType === "autumn_leaves") {
+      // Chapter 3 Step 1: Interactive tap on a real Autumn Leaf Pile!
+      const leafTarget = this.renderer.getFtueTarget("leaf_pile", []);
+      if (leafTarget) {
+        this.showFtueStep(
+          "ch3_leaf",
+          "🍂 Chapter 3 Twist 1: Autumn Leaf Piles",
+          `Last night's gust buried stacks under autumn leaves! <b>Tap this leaf pile</b> to sweep it away for free (0 Bank cost)!`,
+          leafTarget
+        );
+      }
+    }
+  }
+
+  private handleFtueActionCompleted(kind: string, uid: number, remaining: number): void {
+    if (!this.activeFtue) return;
+    if (this.activeFtue.target && (this.activeFtue.target.kind !== kind || this.activeFtue.target.uid !== uid)) {
+      return;
+    }
+
+    const step = this.activeFtue.step;
+    if (step === "ch1_pick") {
+      this.showFtueStep(
+        "ch1_bank_tip",
+        "⛳ Pro Tip: Watch “NEXT” & Your Bank",
+        `See the <b>NEXT</b> badge up top? Parking blocking props in your 5-slot Bank auto-flushes them the instant their quest opens. Keep Peak ≤ 5 to score Under Par!`,
+        null,
+        "Let's Tidy! →",
+        () => {
+          this.clearFtue();
+          this.idleSec = 0;
+        }
+      );
+    } else if (step === "ch2_crate") {
+      this.clearFtue();
+      this.idleSec = 0;
+      this.showToast(`🎁 Popped! ${remaining} more Pastry Boxes are tucked around Bram's boulevard!`);
+    } else if (step === "ch3_leaf") {
+      // Advance immediately to Chapter 3 Twist 2: Golden Key -> Locked Chest!
+      const keyTarget = this.renderer?.getFtueTarget("key", []) ?? null;
+      if (keyTarget) {
+        this.showFtueStep(
+          "ch3_key",
+          "🔑 Chapter 3 Twist 2: Hidden Keys & Lockboxes",
+          `Great sweep! Now <b>tap this glowing Golden Key</b> — keys unlock the Brass Festival Chests hiding clutter across the square!`,
+          keyTarget
+        );
+      } else {
+        this.clearFtue();
+      }
+    } else if (step === "ch3_key") {
+      const chestTarget = this.renderer?.getFtueTarget("lockbox", []) ?? null;
+      if (chestTarget) {
+        this.showFtueStep(
+          "ch3_lockbox",
+          "🔓 Unlock the Festival Chest!",
+          `You've got a <b>🔑 Key</b>! Now <b>tap this Locked Festival Chest</b> to pop the padlock and spill the hidden props inside!`,
+          chestTarget
+        );
+      } else {
+        this.clearFtue();
+      }
+    } else if (step === "ch3_lockbox") {
+      this.clearFtue();
+      this.idleSec = 0;
+      this.showToast("✨ Unlocked! Find the remaining Golden Key & sweep all leaf piles to clear the square!");
     }
   }
 
@@ -1044,7 +1578,7 @@ export class AppController {
       <div class="victory-score" style="color:${golfColor(parScore)}">GOLF SCORE: ${formatGolfScore(parScore)}</div>
       <div class="victory-tier">${getGolfTierName(parScore)}</div>
       <div class="victory-stats">
-        Peak Concurrent Bank: <b>${this.bank.peakConcurrent} / ${PAR_BANK_SLOTS}</b> • Time: <b>${formatTime(this.elapsedSec)}</b><br/>
+        Peak Bank: <b>${this.bank.peakConcurrent} / ${PAR_BANK_SLOTS}</b> • Time: <b>${formatTime(this.elapsedSec)}</b> • Best Streak: <b>🔥 ×${this.bestStreak}</b><br/>
         ${parStamp} • ${paceStamp}
       </div>
     `;
@@ -1158,6 +1692,12 @@ export class AppController {
       if (this.isPlaying && !this.levelCleared) {
         this.elapsedSec += 1;
         this.updateTimerHud();
+        if (!this.activeFtue && this.modalHostEl.children.length === 0) {
+          this.idleSec += 1;
+          if (this.idleSec === 9 || (this.idleSec > 9 && (this.idleSec - 9) % 12 === 0)) {
+            this.triggerIdleQuestHint();
+          }
+        }
       }
     }, 1000);
   }

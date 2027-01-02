@@ -8,6 +8,7 @@ import {
   PAR_BANK_SLOTS,
 } from "../data/catalog";
 import type { CategoryDef, ItemDef, RawCategoryManifest, SceneBlueprint } from "../data/types";
+import { loadSpecialAssets, type SpecialAssetBundle } from "../engine/SpecialAssets";
 import { createItemIconImg } from "../ui/SpritePreview";
 import "./wiki.css";
 
@@ -32,6 +33,7 @@ class WikiApp {
   private root: HTMLElement;
   private scenes: SceneBlueprint[] = [];
   private categories = new Map<string, CategoryDef>();
+  private specials: SpecialAssetBundle | null = null;
   private cutoutModes = new Map<string, string>();
   private maskDataUrls = new Map<string, string>();
   private fullSheetCache = new Map<string, Promise<HTMLImageElement>>();
@@ -62,15 +64,20 @@ class WikiApp {
 
     const q = getCacheBustQuery();
     this.scenes = buildSceneBlueprints("./assets");
-    this.categories = await loadCategoryCatalog(async (catId) => {
-      const res = await fetch(`./assets/sprites/categories/${catId}.json${q}`);
-      if (!res.ok) throw new Error(`Failed to fetch ${catId}.json`);
-      const data = (await res.json()) as ExtendedManifest;
-      if (data.cutout_mode) {
-        this.cutoutModes.set(catId, data.cutout_mode);
-      }
-      return data;
-    }, "./assets");
+    const [cats, specs] = await Promise.all([
+      loadCategoryCatalog(async (catId) => {
+        const res = await fetch(`./assets/sprites/categories/${catId}.json${q}`);
+        if (!res.ok) throw new Error(`Failed to fetch ${catId}.json`);
+        const data = (await res.json()) as ExtendedManifest;
+        if (data.cutout_mode) {
+          this.cutoutModes.set(catId, data.cutout_mode);
+        }
+        return data;
+      }, "./assets"),
+      loadSpecialAssets("./assets").catch(() => null),
+    ]);
+    this.categories = cats;
+    this.specials = specs;
 
     this.renderShell();
     this.renderActiveTab();
@@ -633,6 +640,17 @@ class WikiApp {
           `;
           svg.appendChild(g);
         });
+
+        // Draw golden markers for architectural Surface Anchors (shelves, café tables, chairs, stalls!)
+        for (const a of bp.surfaceAnchors ?? []) {
+          const ax = a.normX * w;
+          const ay = a.normY * h;
+          const ag = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          ag.innerHTML = `
+            <circle cx="${ax}" cy="${ay}" r="26" fill="${a.draped ? "#e57a6b" : "#f5c242"}" fill-opacity="0.88" stroke="#5c3a21" stroke-width="6" />
+          `;
+          svg.appendChild(ag);
+        }
         preview.appendChild(svg);
       }
 
@@ -640,13 +658,14 @@ class WikiApp {
       const info = document.createElement("div");
       info.innerHTML = `
         <div class="level-specs">
+          <div class="spec-box"><div class="spec-k">Chapter Twist</div><div class="spec-v">${bp.twistTitle}</div></div>
+          <div class="spec-box"><div class="spec-k">Surface Anchors</div><div class="spec-v">${bp.surfaceAnchors.length} Scenery Spots</div></div>
           <div class="spec-box"><div class="spec-k">Clutter Items</div><div class="spec-v">${bp.targetItemCount} Props</div></div>
-          <div class="spec-box"><div class="spec-k">Active Quests</div><div class="spec-v">${bp.initialActiveMissions} Steady Slots</div></div>
+          <div class="spec-box"><div class="spec-k">Active Quests</div><div class="spec-v">${bp.initialActiveMissions} + Up Next</div></div>
           <div class="spec-box"><div class="spec-k">World Size</div><div class="spec-v">${bp.dioramaWorldSize.x} × ${bp.dioramaWorldSize.y}</div></div>
           <div class="spec-box"><div class="spec-k">Par Time</div><div class="spec-v">${formatTime(bp.parTimeSeconds)}</div></div>
-          <div class="spec-box"><div class="spec-k">Clutter Scale / Clusters</div><div class="spec-v">${bp.clutterScale}× • ${bp.clusterCount} clusters</div></div>
-          <div class="spec-box"><div class="spec-k">Min Buried / Solver Max</div><div class="spec-v">≥ ${Math.round(bp.minBuriedRatio * 100)}% • ≤ ${bp.maxSolverPeakBank} Bank</div></div>
         </div>
+        <div class="cat-hint" style="margin-bottom:10px;">✨ <b>Twist:</b> ${bp.twistSummary}</div>
         <div class="level-section-title">Assigned Categories (${bp.categoryIds.length}) — click to view items</div>
       `;
 
@@ -687,6 +706,53 @@ class WikiApp {
       body.append(preview, info);
       card.appendChild(body);
       wrap.appendChild(card);
+    }
+
+    // Special Interactive Twist Props Card (Pastry Box, Cake Cloche, Leaf Piles, Key, Lockbox)
+    if (this.specials) {
+      const spCard = document.createElement("section");
+      spCard.className = "category-card";
+      spCard.innerHTML = `
+        <div class="category-head">
+          <div class="cat-title-wrap">
+            <div class="cat-swatch" style="background:#e8a838"></div>
+            <div>
+              <div class="cat-name-row">
+                <h2>✨ Interactive Chapter Twist Props</h2>
+                <span class="chip">Ch 2 &amp; Ch 3 Specials</span>
+              </div>
+              <div class="cat-hint">Sealed Pastry Boxes, Gust-Blown Autumn Leaf Piles, Hidden Golden Keys &amp; Locked Festival Chests</div>
+            </div>
+          </div>
+        </div>
+      `;
+      const spGrid = document.createElement("div");
+      spGrid.className = "item-grid";
+      const spEntries: Array<{ def: ItemDef; sheet: string; tag: string }> = [
+        { def: this.specials.pastryBox, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Container" },
+        { def: this.specials.cakeCloche, sheet: this.specials.twistsSheetUrl, tag: "Ch 2 Container" },
+        { def: this.specials.leafPileA, sheet: this.specials.twistsSheetUrl, tag: "Ch 3 Leaf Cover" },
+        { def: this.specials.leafPileB, sheet: this.specials.twistsSheetUrl, tag: "Ch 3 Leaf Cover" },
+        { def: this.specials.goldenKey, sheet: this.specials.relicsSheetUrl, tag: "Ch 3 Key" },
+        { def: this.specials.lockbox, sheet: this.specials.lockboxSheetUrl, tag: "Ch 3 Lockbox" },
+      ];
+      for (const e of spEntries) {
+        const tile = document.createElement("div");
+        tile.className = "item-tile";
+        const box = document.createElement("div");
+        box.className = `item-preview-box ${this.backdrop}`;
+        box.appendChild(createItemIconImg(e.def, e.sheet));
+        const nm = document.createElement("div");
+        nm.className = "item-name";
+        nm.textContent = e.def.displayName;
+        const mt = document.createElement("div");
+        mt.className = "item-meta";
+        mt.innerHTML = `<span class="bulky-dot">${e.tag}</span>`;
+        tile.append(box, nm, mt);
+        spGrid.appendChild(tile);
+      }
+      spCard.appendChild(spGrid);
+      wrap.appendChild(spCard);
     }
 
     this.contentHost.innerHTML = "";

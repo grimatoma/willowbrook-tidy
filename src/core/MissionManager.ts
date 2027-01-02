@@ -70,6 +70,20 @@ export class MissionManager {
   }
 
   /**
+   * Previews the next non-duplicate quest waiting in the queue so the player can
+   * strategically pre-stage blockers in the Golf-Par Bank.
+   */
+  peekNextMission(): ActiveMission | null {
+    if (this.pendingQueue.length === 0) return null;
+    const activeCats = new Set<string>();
+    for (const s of this.slots) {
+      if (s !== null) activeCats.add(s.categoryId);
+    }
+    const nextIdx = this.pendingQueue.findIndex((m) => !activeCats.has(m.categoryId));
+    return nextIdx !== -1 ? this.pendingQueue[nextIdx] : this.pendingQueue[0];
+  }
+
+  /**
    * Fills any empty positional slots in-place without shifting existing quests,
    * strictly preventing duplicate categories from appearing simultaneously.
    */

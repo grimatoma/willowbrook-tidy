@@ -238,8 +238,51 @@ function generateCandidate(
 
   const items: SimItem[] = [];
 
+  // 4b. Assign architectural surface anchors (shelves, café tables, draped chairs, market stalls,
+  //     stone wall ledges) to matching items so props genuinely live IN the background scene!
+  const anchorAssignments = new Map<number, (typeof blueprint.surfaceAnchors)[number]>();
+  const availableAnchors = rng.shuffle([...(blueprint.surfaceAnchors ?? [])]);
+  for (const anchor of availableAnchors) {
+    // Pick a matching item from keyedPool (preferring upper-half priority so shelf/table items
+    // feel prominently staged and fun to discover on the scenery!)
+    let chosenIdx = -1;
+    for (let idx = keyedPool.length - 1; idx >= 0; idx--) {
+      if (anchorAssignments.has(idx)) continue;
+      if (anchor.preferredCategories.includes(keyedPool[idx].def.categoryId)) {
+        chosenIdx = idx;
+        break;
+      }
+    }
+    if (chosenIdx !== -1) {
+      anchorAssignments.set(chosenIdx, anchor);
+    }
+  }
+
+  const halfW = blueprint.dioramaWorldSize.x * 0.5;
+  const halfH = blueprint.dioramaWorldSize.y * 0.5;
+
   for (let idx = 0; idx < keyedPool.length; idx++) {
     const idef = keyedPool[idx].def;
+    const anchor = anchorAssignments.get(idx);
+
+    if (anchor) {
+      const jx = (anchor.jitterX ?? 0.008) * blueprint.dioramaWorldSize.x;
+      const jy = (anchor.jitterY ?? 0.006) * blueprint.dioramaWorldSize.y;
+      const ax = anchor.normX * blueprint.dioramaWorldSize.x - halfW + rng.range(-jx, jx);
+      const ay = anchor.normY * blueprint.dioramaWorldSize.y - halfH + rng.range(-jy, jy);
+      const maxTilt = anchor.maxTiltDeg ?? 6;
+      const rotRad = (rng.range(-maxTilt, maxTilt) * Math.PI) / 180;
+      const sc =
+        blueprint.clutterScale *
+        (anchor.scaleFactor ?? 0.84) *
+        idef.baseScale *
+        rng.range(0.95, 1.05);
+      // Surface props sit crisply grounded at elevationLayer 0 with high local order
+      const stackZ = idx * 2;
+      items.push(createSimItem(idx + 1, idef, ax, ay, rotRad, sc, stackZ, 0));
+      continue;
+    }
+
     const cl = pickClusterForCategory(clusters, idef.categoryId, rng);
     const z = cl.zone;
     const localStackIdx = cl.count++;

@@ -81,12 +81,35 @@ export interface DialogueLine {
   text: string;
 }
 
+export type ChapterTwistType = "none" | "pastry_crates" | "autumn_leaves";
+
+export interface SurfaceAnchor {
+  anchorId: string;
+  /** Normalized [0..1] X/Y position directly on a real background surface (shelf, table, bench, chair, stall) */
+  normX: number;
+  normY: number;
+  /** Optional small spread radius in normalized coords for placing 1-2 grouped props on that surface */
+  jitterX?: number;
+  jitterY?: number;
+  /** Preferred categories that naturally belong on this architectural spot */
+  preferredCategories: string[];
+  /** Scale multiplier relative to scene clutterScale (e.g. 0.84 for distant shelves/ledges) */
+  scaleFactor?: number;
+  /** Tight upright max tilt in degrees (e.g. 5 deg on shelves/tables so bottles sit upright) */
+  maxTiltDeg?: number;
+  /** Visual grounding hint (e.g. draped cloth/linen over chair back) */
+  draped?: boolean;
+}
+
 export interface SceneBlueprint {
   sceneId: string;
   sceneIndex: number;
   title: string;
   subtitle: string;
   shopkeeperName: string;
+  twistType: ChapterTwistType;
+  twistTitle: string;
+  twistSummary: string;
   defaultSeed: number;
   dioramaUrl: string;
   dioramaEdgeColor: string;
@@ -103,6 +126,7 @@ export interface SceneBlueprint {
   clutterScale: number;
   clusterCount: number;
   zones: PlacementZone[];
+  surfaceAnchors: SurfaceAnchor[];
   introDialogue: DialogueLine[];
   midpointToast: string;
   outroDialogue: DialogueLine[];

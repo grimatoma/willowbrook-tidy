@@ -226,6 +226,9 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       title: "Mina's Beauty Parlor",
       subtitle: "Chapter 1 • Parlor & Patio",
       shopkeeperName: "Mina",
+      twistType: "none",
+      twistTitle: "Layered Stacking & Up Next",
+      twistSummary: "Uncover buried salon props, watch Up Next, and keep your Golf-Par Bank ≤ 5!",
       defaultSeed: 1042,
       dioramaUrl: `${assetBase}/dioramas/scene1_parlor.webp${q}`,
       dioramaEdgeColor: "#e8d2b2",
@@ -261,6 +264,22 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
           { potted_plants: 2.5, tea_cups: 1.9, nail_care: 1.3 }
         ),
       ],
+      surfaceAnchors: [
+        // Long wooden vanity wall shelf under the mirror & windows
+        { anchorId: "vanity_shelf_left", normX: 0.135, normY: 0.275, jitterX: 0.015, preferredCategories: ["nail_care", "makeup_vanity"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        { anchorId: "vanity_shelf_mid", normX: 0.215, normY: 0.272, jitterX: 0.015, preferredCategories: ["makeup_vanity", "hair_styling"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        { anchorId: "vanity_shelf_right", normX: 0.295, normY: 0.275, jitterX: 0.015, preferredCategories: ["nail_care", "potted_plants"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        // Woven parlor rug centerpiece
+        { anchorId: "parlor_rug_left", normX: 0.155, normY: 0.455, jitterX: 0.02, jitterY: 0.02, preferredCategories: ["hair_styling", "makeup_vanity"], scaleFactor: 0.94, maxTiltDeg: 14 },
+        { anchorId: "parlor_rug_right", normX: 0.245, normY: 0.455, jitterX: 0.02, jitterY: 0.02, preferredCategories: ["makeup_vanity", "nail_care"], scaleFactor: 0.94, maxTiltDeg: 14 },
+        // Wooden courtyard bench beneath the striped awning
+        { anchorId: "awning_bench_left", normX: 0.515, normY: 0.34, jitterX: 0.012, preferredCategories: ["tea_cups", "makeup_vanity"], scaleFactor: 0.84, maxTiltDeg: 6 },
+        { anchorId: "awning_bench_right", normX: 0.575, normY: 0.34, jitterX: 0.012, preferredCategories: ["hair_styling", "tea_cups"], scaleFactor: 0.84, maxTiltDeg: 6 },
+        // Stone garden wall ledges flanking the wooden gate
+        { anchorId: "garden_wall_left", normX: 0.695, normY: 0.268, jitterX: 0.016, preferredCategories: ["potted_plants", "tea_cups"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        { anchorId: "garden_wall_right_a", normX: 0.885, normY: 0.272, jitterX: 0.014, preferredCategories: ["potted_plants"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        { anchorId: "garden_wall_right_b", normX: 0.945, normY: 0.275, jitterX: 0.012, preferredCategories: ["potted_plants", "tea_cups"], scaleFactor: 0.78, maxTiltDeg: 5 },
+      ],
       introDialogue: [
         { speaker: "Mayor Fern", text: "Pip! Last night's autumn gust blew straight through Willowbrook right before the festival!" },
         { speaker: "Mina", text: "My parlor and courtyard are buried from wall to wall—swipe left and right to explore the whole patio!" },
@@ -278,6 +297,9 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       title: "Bram's Corner Bakery",
       subtitle: "Chapter 2 • Café Boulevard",
       shopkeeperName: "Bram",
+      twistType: "pastry_crates",
+      twistTitle: "Sealed Pastry Boxes",
+      twistSummary: "Tap ribbon-tied bakery boxes & cloches to pop them open and spill hidden props!",
       defaultSeed: 2088,
       dioramaUrl: `${assetBase}/dioramas/scene2_bakery.webp${q}`,
       dioramaEdgeColor: "#e6d2b6",
@@ -316,6 +338,28 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
           { potted_plants: 2.4, picnic_linens: 2.1, coffee_gear: 1.8, fresh_fruit: 1.8 }
         ),
       ],
+      surfaceAnchors: [
+        // Outdoor bakery counter under the red-and-white awning
+        { anchorId: "bakery_counter_left", normX: 0.135, normY: 0.215, jitterX: 0.015, preferredCategories: ["baked_goods", "coffee_gear"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        { anchorId: "bakery_counter_mid", normX: 0.205, normY: 0.215, jitterX: 0.015, preferredCategories: ["baked_goods", "baking_tools"], scaleFactor: 0.78, maxTiltDeg: 5 },
+        // Round wooden café tabletops (coffee, pastries, fruit plated right on the tables!)
+        { anchorId: "cafe_table_nw_a", normX: 0.15, normY: 0.535, jitterX: 0.014, preferredCategories: ["coffee_gear", "baked_goods"], scaleFactor: 0.86, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_nw_b", normX: 0.185, normY: 0.545, jitterX: 0.012, preferredCategories: ["baked_goods", "fresh_fruit"], scaleFactor: 0.84, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_sw_a", normX: 0.315, normY: 0.765, jitterX: 0.014, preferredCategories: ["baked_goods", "coffee_gear"], scaleFactor: 0.88, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_sw_b", normX: 0.35, normY: 0.775, jitterX: 0.012, preferredCategories: ["gift_ribbons", "fresh_fruit"], scaleFactor: 0.86, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_ne_a", normX: 0.66, normY: 0.525, jitterX: 0.014, preferredCategories: ["coffee_gear", "baked_goods"], scaleFactor: 0.86, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_ne_b", normX: 0.695, normY: 0.535, jitterX: 0.012, preferredCategories: ["fresh_fruit", "gift_ribbons"], scaleFactor: 0.84, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_se_a", normX: 0.82, normY: 0.755, jitterX: 0.014, preferredCategories: ["baked_goods", "coffee_gear"], scaleFactor: 0.88, maxTiltDeg: 7 },
+        { anchorId: "cafe_table_se_b", normX: 0.855, normY: 0.765, jitterX: 0.012, preferredCategories: ["fresh_fruit", "potted_plants"], scaleFactor: 0.86, maxTiltDeg: 7 },
+        // Wooden café chair backs & seats (linens, napkins & aprons draped naturally on chairs!)
+        { anchorId: "chair_drape_nw", normX: 0.112, normY: 0.505, jitterX: 0.006, preferredCategories: ["picnic_linens", "gift_ribbons"], scaleFactor: 0.76, maxTiltDeg: 9, draped: true },
+        { anchorId: "chair_drape_sw", normX: 0.275, normY: 0.745, jitterX: 0.006, preferredCategories: ["picnic_linens"], scaleFactor: 0.78, maxTiltDeg: 9, draped: true },
+        { anchorId: "chair_drape_ne", normX: 0.732, normY: 0.502, jitterX: 0.006, preferredCategories: ["picnic_linens", "gift_ribbons"], scaleFactor: 0.76, maxTiltDeg: 9, draped: true },
+        { anchorId: "chair_drape_se", normX: 0.888, normY: 0.722, jitterX: 0.006, preferredCategories: ["picnic_linens"], scaleFactor: 0.78, maxTiltDeg: 9, draped: true },
+        // Brick garden planter wall ledge on the east terrace
+        { anchorId: "terrace_wall_a", normX: 0.765, normY: 0.245, jitterX: 0.016, preferredCategories: ["potted_plants"], scaleFactor: 0.76, maxTiltDeg: 5 },
+        { anchorId: "terrace_wall_b", normX: 0.915, normY: 0.245, jitterX: 0.016, preferredCategories: ["potted_plants", "fresh_fruit"], scaleFactor: 0.76, maxTiltDeg: 5 },
+      ],
       introDialogue: [
         { speaker: "Bram", text: "Oh, Pip, thank goodness! The wind scattered every pastry tray and coffee crate across the whole boulevard!" },
         { speaker: "Bram", text: "Swipe left and right across the café tables—and watch your Golf-Par Bank score as you dig through the stacks!" },
@@ -332,6 +376,9 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
       title: "Willowbrook Market Square",
       subtitle: "Chapter 3 • Festival Promenade",
       shopkeeperName: "Mayor Fern",
+      twistType: "autumn_leaves",
+      twistTitle: "Autumn Leaf Piles & Golden Relics",
+      twistSummary: "Tap gust-blown leaf piles to sweep them away for free, and hunt 3 buried Golden Festival Relics!",
       defaultSeed: 3133,
       dioramaUrl: `${assetBase}/dioramas/scene3_square.webp${q}`,
       dioramaEdgeColor: "#e8cca7",
@@ -369,6 +416,23 @@ export function buildSceneBlueprints(assetBase = "./assets"): SceneBlueprint[] {
           s3Size, 0, 2.8,
           { baked_goods: 2.3, hats_accessories: 2.1, lanterns_lighting: 2.0, musical_instruments: 1.9 }
         ),
+      ],
+      surfaceAnchors: [
+        // Green-striped West Stall counter (gardening & books)
+        { anchorId: "stall_green_a", normX: 0.095, normY: 0.228, jitterX: 0.012, preferredCategories: ["gardening_tools", "books_scrolls"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        { anchorId: "stall_green_b", normX: 0.145, normY: 0.228, jitterX: 0.012, preferredCategories: ["books_scrolls", "art_stationery"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        // Yellow-striped Mid-West Stall counter (toys & music)
+        { anchorId: "stall_yellow_a", normX: 0.305, normY: 0.228, jitterX: 0.012, preferredCategories: ["toys_plushies", "musical_instruments"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        { anchorId: "stall_yellow_b", normX: 0.355, normY: 0.228, jitterX: 0.012, preferredCategories: ["musical_instruments", "art_stationery"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        // Central stone fountain rim (toys & glowing lanterns perched along the fountain basin!)
+        { anchorId: "fountain_rim_left", normX: 0.462, normY: 0.275, jitterX: 0.008, preferredCategories: ["lanterns_lighting", "toys_plushies"], scaleFactor: 0.74, maxTiltDeg: 6 },
+        { anchorId: "fountain_rim_right", normX: 0.538, normY: 0.275, jitterX: 0.008, preferredCategories: ["lanterns_lighting", "toys_plushies"], scaleFactor: 0.74, maxTiltDeg: 6 },
+        // Coral-striped Mid-East Stall counter (baked goods & hats)
+        { anchorId: "stall_coral_a", normX: 0.645, normY: 0.228, jitterX: 0.012, preferredCategories: ["baked_goods", "hats_accessories"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        { anchorId: "stall_coral_b", normX: 0.695, normY: 0.228, jitterX: 0.012, preferredCategories: ["hats_accessories", "baked_goods"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        // Blue-striped East Stall counter (lanterns & art)
+        { anchorId: "stall_blue_a", normX: 0.855, normY: 0.228, jitterX: 0.012, preferredCategories: ["lanterns_lighting", "art_stationery"], scaleFactor: 0.78, maxTiltDeg: 6 },
+        { anchorId: "stall_blue_b", normX: 0.905, normY: 0.228, jitterX: 0.012, preferredCategories: ["books_scrolls", "lanterns_lighting"], scaleFactor: 0.78, maxTiltDeg: 6 },
       ],
       introDialogue: [
         { speaker: "Mayor Fern", text: "Here it is—Willowbrook Market Promenade! All four festival stalls spilled straight across the cobblestones." },

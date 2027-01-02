@@ -125,9 +125,10 @@ describe("Willowbrook Tidy 2.5D Engine", () => {
     };
 
     assertInvariants();
-    // Initial slots: [baked_goods, coffee_gear]
+    // Initial slots: [baked_goods, coffee_gear], Up Next should preview fresh_fruit (non-duplicate!)
     expect(mm.slots[0]?.categoryId).toBe("baked_goods");
     expect(mm.slots[1]?.categoryId).toBe("coffee_gear");
+    expect(mm.peekNextMission()?.categoryId).toBe("fresh_fruit");
     const slot1UidBefore = mm.slots[1]!.uid;
 
     // Complete slot 0 -> new mission MUST land in slot 0, and slot 1 MUST NOT shift!

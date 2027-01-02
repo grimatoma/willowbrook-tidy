@@ -47,9 +47,63 @@ export class SoundFX {
     osc.stop(t0 + duration + 0.02);
   }
 
-  playPickMission(): void {
-    const jitter = 0.96 + Math.random() * 0.08;
-    this.playTone(587.33 * jitter, 880 * jitter, 0.11, 0.16, "sine");
+  playPickMission(streak = 1): void {
+    const step = Math.min(8, Math.max(0, streak - 1));
+    const pentatonic = [1.0, 1.122, 1.26, 1.498, 1.682, 2.0, 2.245, 2.52, 2.996];
+    const pitch = pentatonic[step];
+    const jitter = 0.985 + Math.random() * 0.03;
+    this.playTone(523.25 * pitch * jitter, 783.99 * pitch * jitter, 0.12, 0.16, "sine");
+  }
+
+  playStreakMilestone(): void {
+    [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+      this.playTone(f, f * 1.02, 0.22, 0.10, "triangle", i * 0.045);
+    });
+  }
+
+  playCratePop(): void {
+    this.playTone(220, 490, 0.11, 0.18, "triangle");
+    this.playTone(587.33, 880, 0.14, 0.13, "sine", 0.055);
+    this.playTone(880, 1174.66, 0.16, 0.10, "sine", 0.10);
+  }
+
+  playLeafSweep(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    // Soft crisp autumn rustle (bandpass filtered short noise burst + breezy chime)
+    const dur = 0.24;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI);
+      ch[i] = (Math.random() * 2 - 1) * env * 0.35;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1600, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(3400, ctx.currentTime + dur);
+    filter.Q.value = 1.6;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.22, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+    this.playTone(659.25, 987.77, 0.12, 0.08, "sine", 0.04);
+  }
+
+  playRelicFound(): void {
+    [659.25, 830.61, 987.77, 1318.5, 1661.22].forEach((f, i) => {
+      this.playTone(f, f * 1.015, 0.34, 0.13, "sine", i * 0.055);
+    });
+  }
+
+  playHintNudge(): void {
+    this.playTone(698.46, 880, 0.09, 0.08, "sine");
   }
 
   playPickBank(): void {
